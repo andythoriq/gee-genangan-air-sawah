@@ -1,4 +1,8 @@
-"""Compare a flood event against a dry reference window.
+"""Compare a flood event against a dry reference window (exploratory absolute MNDWI).
+
+Note: This script is an exploratory absolute-MNDWI comparison from the initial
+phase. The calibrated main pipeline uses delta MNDWI > 0.05 with
+morphology.clean() in src/calibrate_threshold.py and src/app.py.
 
 This answers the question the t1/t2 design cannot: since no clear Sentinel-2
 observation exists at any reported flood peak over this AOI, measure excess
@@ -107,9 +111,11 @@ def run(event, window, baseline_name, threshold):
     base_cov = sentinel.coverage(base_composite).getInfo() or 0
 
     print("=" * 78)
-    print("%s  window %s  %s..%s" % (event, window, event_start, event_end))
+    print("%s  window %s  %s..%s  [eksplorasi MNDWI absolut]"
+          % (event, window, event_start, event_end))
     print("baseline %s  %s..%s" % (baseline_name, base_start, base_end))
-    print("threshold MNDWI > %.2f   mask mode %s" % (threshold, config.CLOUD_MASK_MODE))
+    print("threshold MNDWI > %.2f   mask mode %s  (pipeline utama: delta > %.2f + morfologi)"
+          % (threshold, config.CLOUD_MASK_MODE, config.CALIBRATED_DELTA_THRESHOLD))
     print("  coverage   event %.0f%%   baseline %.0f%%" % (100 * event_cov, 100 * base_cov))
     print("  area (ha)  persistent %.2f   new %.2f   receded %.2f   AOI %.2f"
           % (area_ha(persistent, geom) or 0.0,

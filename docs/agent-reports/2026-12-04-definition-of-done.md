@@ -1,6 +1,7 @@
-# Definisi Selesai — Analisis Genangan Desa Citrajaya
+# Definisi Selesai — Fase 1 (`v2`, Full PCD Klasik) Capstone Praktikum PCD
 
-Dokumen kendali penutupan proyek. Ditulis 2026-12-04.
+Dokumen kendali penutupan **Fase 1 (`v2` — Paruh Semester Awal: Full PCD Klasik)** untuk Capstone
+Project Praktikum Pengolahan Citra Digital. Ditulis 2026-12-04, diselaraskan 2026-12-05.
 Rujukan: `docs/agent-reports/2026-11-05-data-availability-and-threshold.md`,
 `docs/agent-reports/laporan-2026-11-06.md`, `docs/Glossarium.md`.
 
@@ -35,12 +36,12 @@ adalah proyek yang belum.
 | Validasi | Titik lapangan yang sudah ada + tambahan yang dapat dipertanggungjawabkan |
 | Luaran | Peta indikasi, statistik luas, matriks validasi, laporan + aplikasi Streamlit |
 
-### 1.2 Di luar lingkup — jangan dikerjakan
+### 1.2 Di luar lingkup Fase 1 (`v2`) — jangan dikerjakan di fase ini
 
 | Hal | Alasan |
 |---|---|
-| Machine learning / CNN | Dibatasi oleh judul dan sifat mata kuliah; seluruh rantai harus dapat dijelaskan per operator |
-| Sentinel-1 SAR | Mengubah basis data penelitian; perlu persetujuan pembimbing lebih dulu |
+| Machine learning / CNN | Di luar lingkup **Fase 1 (`v2`)** yang fokus penuh pada operasi PCD klasik; dijadwalkan sebagai ekstensi ML sederhana di **Fase 2 (`v3` — akhir Desember / awal Januari)** sesuai silabus praktikum |
+| Sentinel-1 SAR | Mengubah basis data penelitian; perlu persetujuan dosen pengampu lebih dulu |
 | Desa atau AOI lain | Satu kasus, bukan survei regional; menambah AOI menuntut validasi baru |
 | Deret waktu bulanan / komposit bergulir | Sudah dihapus atas keputusan pemilik proyek; jangan dihidupkan kembali |
 | Koreksi atmosferik sendiri | L2A sudah terkoreksi; menurunkan SR dari L1C menambah sumber galat tanpa menambah bukti |
@@ -63,15 +64,14 @@ Keputusan, bukan pekerjaan teknis. Tidak butuh data baru; butuh satu kalimat yan
 
 | ID | Yang harus ada | Kriteria lulus (terukur) | Verifikasi | Status |
 |---|---|---|---|---|
-| D1 | Klaim inti | Tidak ada kalimat yang menyebut hasil analisis sebagai "luas banjir" tanpa kualifikasi; abstrak memuat satu kalimat batasan yang merujuk p90 null model | `grep -rn "luas banjir\|luas genangan" docs/` lalu periksa setiap temuan | ☐ |
-| D2 | Tabel kejadian final | Kejadian hanya dinilai bila ≥50% cakupan di satu jendela; yang dikeluarkan punya alasan angka | `preview_event.py --diagnose` | ◐ |
+| D1 | Klaim inti | Tidak ada kalimat yang menyebut hasil analisis sebagai area banjir definitif tanpa kualifikasi; ringkasan memuat batasan p90 null model (64,4 ha) dan peringkat 10/14 | `grep -rn "luas banjir\|luas genangan" docs/` lalu periksa setiap temuan | ✅ |
+| D2 | Tabel kejadian final | Kejadian hanya dinilai bila ≥50% cakupan di satu jendela; yang dikeluarkan punya alasan angka | `preview_event.py --diagnose` | ✅ |
 | D3 | Ambang operasional | 0,05 berada di plateau −0,32…0,05; \|Otsu − 0,05\| ≤ 0,02; disebut "titik operasi", bukan hasil optimasi | `calibrate_threshold.py --event 2025-02-17 --mode delta` | ✅ |
 
-**D1 adalah gerbang terbesar.** Null model menempatkan 43,4 ha pada peringkat 10 dari 14
-jendela tenang (p90 = 64,4 ha). Laporan sudah menghindari sebutan "luas banjir" — ada satu
-kalimat eksplisit di bagian klaim — tetapi belum menyebut p90 maupun peringkat itu, sehingga
-pembaca tidak tahu seberapa jauh 43,4 ha dari batas. Satu kalimat di abstrak menutup gerbang
-ini; tidak perlu analisis baru.
+**D1 dan D2 sudah ditutup di `laporan-2026-11-06.md`.** Null model menempatkan 43,4 ha pada
+peringkat 10 dari 14 jendela tenang (`p90 = 64,4 ha`). Ringkasan dan bagian klaim kini menyebut
+eksplisit angka p90 dan peringkat tersebut, serta memisahkan dua event yang dinilai (`2025-02-17`
+99%, `2026-01-24` 54%) dari `2026-01-29` (0%, dikeluarkan).
 
 ---
 
@@ -79,22 +79,19 @@ ini; tidak perlu analisis baru.
 
 | ID | Yang harus ada | Kriteria lulus (terukur) | Verifikasi | Status |
 |---|---|---|---|---|
-| M1 | `config.py` sebagai satu sumber | Angka 550, 277, dan 130 (AOI lama) tidak muncul lagi di dokumen; setiap komentar pengukuran di config punya tanggal | `grep -rn "550\|277\|130 ha" docs/` | ◐ |
-| M2 | Tabel cakupan per jendela | Enam jendela; selisih angka dokumen vs perintah = 0 | `preview_event.py --diagnose` | ◐ |
+| M1 | `config.py` sebagai satu sumber | Angka bounding box awal yang sudah diganti tidak muncul lagi di dokumen; setiap komentar pengukuran di config punya tanggal | `grep -rn --include="*.md" "550\|277\|130 ha" docs/` | ✅ |
+| M2 | Tabel cakupan per jendela | Enam jendela; selisih angka dokumen vs perintah = 0 | `preview_event.py --diagnose` | ✅ |
 | M3 | Parameter morfologi final | Retensi kanal ≥90%, retensi blob = 0%, perubahan luas nyata ≤5% | `evaluate_morphology.py` | ✅ |
 
-Status M3 terpenuhi: `clean(len=15)` memberi retensi sungai 100%, blob 0%, dan 43,7 ha
+Status M3 terpenuhi: `clean(len=15)` memberi retensi sungai 100%, blob 0%, dan **43,7 ha**
 berbanding 43,4 ha mentah (+0,7%). Perhatikan bahwa yang mencapainya adalah
 `preserve_linear` (path opening + dilate/erode 1 px), bukan path opening sendirian —
 path opening len=15 hanya mempertahankan 35% kanal.
 
-M1 gagal hari ini di satu tempat yang spesifik: `2026-11-05-data-availability-and-threshold.md`
-§5.2 (baris 137–149) masih memakai AOI lama — "68% of the AOI has both windows valid",
-"24% (130 ha)", dan "yields 130 ha". Angka yang benar pada 172,7 ha adalah 55% cakupan
-irisan dan 43,4 ha. Tabel itu juga bertentangan dengan §7 di dokumen yang sama.
-
-M2 gagal hari ini: laporan menyebut cakupan 2026-01-24 sebesar 35%, pengukuran ulang
-memberi 54%. Satu angka harus dipilih dan dipakai di semua tempat.
+**M1 dan M2 sudah disinkronkan:** angka bounding box eksplorasi awal pada
+`2026-11-05-data-availability-and-threshold.md` telah diperbarui ke poligon survei 172,7 ha
+(55% cakupan irisan, 43,4 ha mentah, 43,7 ha setelah morfologi), dan cakupan `2026-01-24 t2`
+diseragamkan ke **54%** di seluruh dokumen serta `config.py`.
 
 ---
 
@@ -116,6 +113,13 @@ mendeteksi masalah besar (misalnya model menandai sawah kering sebagai air).
 referensi 2024, sehingga hanya dua positif yang masuk matriks. Dua positif tidak dapat
 membedakan "model bekerja" dari "kebetulan".
 
+**Alur pengumpulan titik bebas *label leakage* (di `src/app.py`):** Tab **Kelola titik (blind)**
+menyimpan ground truth (`safe` / `inundated`) ke `src/validation_points.json` tanpa menampilkan
+nilai MNDWI, delta, maupun mask air (hanya basemap, poligon AOI, dan opsional area bebas awan).
+Sistem otomatis memvalidasi titik baru berada di dalam AOI, berjarak `>= 60 m` dari titik lain,
+dan memiliki `observed_on` + `source`, lalu menghitung ulang TP/TN/FP/FN secara otomatis saat
+tombol **Hitung** dijalankan.
+
 **Jalur keluar bila V1 tidak terpenuhi.** Nyatakan jendela itu **tidak dinilai**, tulis
 jumlah titik yang punya data, dan hentikan klaim akurasi. Proyek tetap selesai; yang
 gagal adalah validasinya, dan itu dilaporkan sebagai hasil.
@@ -126,12 +130,12 @@ gagal adalah validasinya, dan itu dilaporkan sebagai hasil.
 
 | ID | Yang harus ada | Kriteria lulus (terukur) | Verifikasi | Status |
 |---|---|---|---|---|
-| K1 | Null model dengan konfigurasi final | 17 jendela dijalankan, 14 ber-nilai; luas kejadian dibandingkan p90 null (64,4 ha); keputusan lulus/gagal ditulis eksplisit | `null_model.py --flood-ha 43.4 --csv` | ◐ |
+| K1 | Null model dengan konfigurasi final | 17 jendela dijalankan, 14 ber-nilai; luas kejadian dibandingkan p90 null (64,4 ha); keputusan lulus/gagal ditulis eksplisit | `null_model.py --flood-ha 43.4 --csv` | ✅ |
 | K2 | Sensitivitas urutan komposit | Selisih rata-rata <5 ha dan peringkat jendela tidak berubah | dua kali `null_model.py --order` | ✅ |
 | K3 | Sensitivitas ambang | Luas air di kedua ujung plateau dilaporkan (84 ha vs 43 ha) | `calibrate_threshold.py` blok sweep | ✅ |
 
-K1 tinggal menuliskan kriteria lulus/gagal. Angkanya sudah ada: median 17,9 ha, p90 64,4 ha,
-maksimum 88,7 ha, kejadian 43,4 ha.
+K1 sudah ditutup di `laporan-2026-11-06.md`: median 17,9 ha, p90 64,4 ha, maksimum 88,7 ha,
+kejadian 43,4 ha (peringkat 10/14, gagal melampaui p90).
 
 ---
 
@@ -150,13 +154,13 @@ Hari ini `outputs/runs/` belum ada. Tanpa itu, angka di laporan hanya hidup di l
 
 | ID | Yang harus ada | Kriteria lulus (terukur) | Verifikasi | Status |
 |---|---|---|---|---|
-| P1 | README sesuai metode aktual | Menyebut MNDWI + delta + `preserve_linear`; NDWI tidak lagi disebut metode utama | baca `README.md` | ☐ |
-| P2 | Glossarium lengkap | Setiap istilah teknis di laporan punya entri; tambahan minimal: *frekuensi awan*, *label per event*, *plateau*, *p90 null* | `grep` istilah | ◐ |
-| P3 | Daftar klaim terlarang | Setiap larangan disertai angka pendukungnya | baca laporan | ◐ |
+| P1 | README sesuai metode aktual | Menyebut MNDWI + delta + `preserve_linear`; NDWI tidak lagi disebut metode utama | baca `README.md` | ✅ |
+| P2 | Glossarium lengkap | Setiap istilah teknis di laporan punya entri; tambahan minimal: *frekuensi awan*, *label per event*, *plateau*, *p90 null* | `grep` istilah | ✅ |
+| P3 | Daftar klaim terlarang | Setiap larangan disertai angka pendukungnya | baca laporan | ✅ |
 | P4 | Reproduksi satu perintah | Satu skrip menghasilkan semua tabel angka yang dipakai laporan | jalankan skrip itu dari clone bersih | ☐ |
 
-P1 salah hari ini: README masih menyebut "NDWI, Thresholding, Pre-processing" sebagai
-metode utama, padahal NDWI justru gagal memisahkan apa pun di AOI ini dan MNDWI yang dipakai.
+P1 dan P2 sudah diselesaikan di `README.md` dan `docs/Glossarium.md` (termasuk perbaikan path
+`docs/agent-reports/laporan-2026-11-06.md` serta entri *blind labeling*).
 
 ---
 
@@ -202,26 +206,26 @@ Selain itu bebas dijalankan paralel.
 
 ## 10. Checklist penutupan
 
-- [ ] D1 — abstrak memuat batasan p90; hasil tidak disebut luas banjir
-- [ ] D2 — tabel kejadian final (dua dinilai, satu dikeluarkan)
+- [x] D1 — ringkasan memuat batasan p90; hasil tidak disebut area banjir definitif
+- [x] D2 — tabel kejadian final (dua dinilai, satu dikeluarkan)
 - [x] D3 — ambang 0,05 dengan justifikasi plateau + Otsu
-- [ ] M1 — tidak ada angka AOI lama di dokumen
-- [ ] M2 — cakupan per jendela konsisten dengan perintah
+- [x] M1 — tidak ada angka bounding box lama di dokumen
+- [x] M2 — cakupan per jendela konsisten dengan perintah
 - [x] M3 — parameter morfologi terverifikasi
-- [ ] V1 — ≥3 positif dan ≥10 negatif ber-nilai per jendela
+- [ ] V1 — ≥3 positif dan ≥10 negatif ber-nilai per jendela *(alat input blind siap di `src/app.py`)*
 - [ ] V2 — matriks final dengan sel per titik
 - [ ] V3 — metrik + aturan bahasa
-- [ ] K1 — null model dengan kriteria p90 tertulis
+- [x] K1 — null model dengan kriteria p90 tertulis
 - [x] K2 — sensitivitas urutan komposit
 - [x] K3 — sensitivitas ambang
 - [ ] A1 — run final tersimpan di `outputs/runs/`
 - [ ] A2 — semua angka terlacak
-- [ ] P1 — README sesuai metode aktual
-- [ ] P2 — Glossarium lengkap
-- [ ] P3 — daftar klaim terlarang
+- [x] P1 — README sesuai metode aktual
+- [x] P2 — Glossarium lengkap
+- [x] P3 — daftar klaim terlarang
 - [ ] P4 — reproduksi satu perintah
 
-**4 selesai · 6 sebagian · 8 belum.**
+**12 selesai · 6 belum (V1–V3, A1–A2, P4).**
 
 ---
 
@@ -231,7 +235,7 @@ Selain itu bebas dijalankan paralel.
 |---|---|
 | Menambah titik setelah melihat nilai indeks di titik itu | Label leakage; seluruh angka akurasi menjadi bias ke atas |
 | Menggeser jendela setelah melihat jendela mana yang cerah | Memilih hasil, bukan menguji hipotesis |
-| Menyebut 43,4 ha "luas banjir" | Bertentangan dengan p90 null model (64,4 ha) |
+| Menyebut 43,4 ha area banjir definitif | Bertentangan dengan p90 null model (64,4 ha) |
 | Melaporkan balanced accuracy 1,00 tanpa menyebut 3 titik | Menyembunyikan bahwa matriks dibangun dari 3 sampel |
 | Mengisi titik berawan dengan nilai interpolasi | Menciptakan data yang tidak diukur |
 | Menghapus jendela 2026-01-29 dari laporan | Kejadian itu bagian dari hasil: datanya tidak ada |

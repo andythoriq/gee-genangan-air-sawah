@@ -5,6 +5,11 @@ without an authenticated session. Coordinates are (longitude, latitude)
 in WGS84, which is the order Earth Engine expects.
 """
 
+import datetime as dt
+import json
+import math
+import os
+
 GEE_PROJECT = "tubes-pcd-praktik-004-019"
 
 # Desa Citrajaya, Kabupaten Subang, Jawa Barat.
@@ -156,12 +161,213 @@ GROUND_TRUTH_LABELS = ("inundated", "safe")
 # Add a point before you look at the index value at that point. Choosing the
 # location after seeing that the index is high there is label leakage, and it
 # inflates every accuracy figure computed from the matrix.
-VALIDATION_POINTS = {
-    "Sawah Kontrak 1": {"lonlat": [107.83064, -6.39555], "expected": "inundated"},
-    "Sawah Impres": {"lonlat": [107.80748, -6.39770], "expected": "safe"},
-    "Sawah PU & Keprak": {"lonlat": [107.81818, -6.38834], "expected": "inundated"},
-    "Sawah Kontrak 2": {"lonlat": [107.82643, -6.39678], "expected": "inundated"},
-}
+#
+# Stored in src/validation_points.json so CLI scripts and the Streamlit blind
+# labeling menu share one source of truth.
+VALIDATION_POINTS_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "validation_points.json"
+)
+MIN_POINT_SPACING_M = 60.0
+
+
+def load_validation_points(path=VALIDATION_POINTS_PATH):
+    """Load validation points from the JSON store."""
+    with open(path, "r", encoding="utf-8") as handle:
+        data = json.load(handle)
+    if not isinstance(data, dict):
+        raise ValueError("validation_points.json harus berupa JSON object")
+    return data
+
+
+VALIDATION_POINTS = load_validation_points()
+
+
+def point_in_aoi(lonlat, ring=AOI_RING):
+    """Return True if [lon, lat] lies inside the AOI polygon (ray casting)."""
+    x, y = float(lonlat[0]), float(lonlat[1])
+    inside = False
+    n = len(ring)
+    j = n - 1
+    for i in range(n):
+        xi, yi = ring[i]
+        xj, yj = ring[j]
+        if (yi > y) != (yj > y):
+            x_intersect = (xj - xi) * (y - yi) / (yj - yi) + xi
+            if x < x_intersect:
+                inside = not inside
+        j = i
+    return inside
+
+
+def distance_m(lonlat_a, lonlat_b):
+    """Great-circle Haversine distance in metres between two [lon, lat] points."""
+    lon1, lat1 = math.radians(lonlat_a[0]), math.radians(lonlat_a[1])
+    lon2, lat2 = math.radians(lonlat_b[0]), math.radians(lonlat_b[1])
+    dlon = lon2 - lon1
+    dlat = lat2 - lat1
+    a = (math.sin(dlat / 2.0) ** 2
+         + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2.0) ** 2)
+    return 2.0 * 6371000.0 * math.asin(min(1.0, math.sqrt(a)))
+
+
+def nearest_point(lonlat, existing=None, exclude_name=None):
+    """Return (nearest_name, distance_in_metres) or (None, None) if empty."""
+    existing = VALIDATION_POINTS if existing is None else existing
+    best_name = None
+    best_dist = None
+    for other_name, other_spec in existing.items():
+        if exclude_name is not None and other_name == exclude_name:
+            continue
+        dist = distance_m(lonlat, other_spec["lonlat"])
+        if best_dist is None or dist < best_dist:
+            best_name = other_name
+            best_dist = dist
+    return best_name, best_dist
+
+
+def _validate_entry_labels(name, spec):
+    """Raise ValueError if expected or per-event labels are invalid."""
+    expected = spec.get("expected")
+    if expected not in GROUND_TRUTH_LABELS:
+        raise ValueError(
+            "titik %r: label %r tidak dikenal; pakai %s"
+            % (name, expected, " / ".join(repr(l) for l in GROUND_TRUTH_LABELS))
+        )
+    overrides = spec.get("events") or {}
+    if not isinstance(overrides, dict):
+        raise ValueError("titik %r: field 'events' harus berupa object" % name)
+    for ev, label in overrides.items():
+        if ev not in EVENTS:
+            raise ValueError("titik %r: event %r tidak dikenal" % (name, ev))
+        if label is not None and label not in GROUND_TRUTH_LABELS:
+            raise ValueError(
+                "titik %r, event %r: label %r tidak dikenal; pakai %s atau None"
+                % (name, ev, label, " / ".join(repr(l) for l in GROUND_TRUTH_LABELS))
+            )
+
+
+def validate_point(name, spec, existing=None, exclude_name=None,
+                   require_inside_aoi=True, require_metadata=True):
+    """Validate a point before saving; return list of Indonesian error messages."""
+    existing = VALIDATION_POINTS if existing is None else existing
+    errors = []
+
+    clean_name = (name or "").strip()
+    if not clean_name:
+        errors.append("Nama petak wajib diisi.")
+    elif exclude_name is None and clean_name in existing:
+        errors.append("Nama petak %r sudah ada." % clean_name)
+
+    lonlat = spec.get("lonlat")
+    valid_coords = False
+    if (isinstance(lonlat, (list, tuple)) and len(lonlat) == 2):
+        try:
+            lon = float(lonlat[0])
+            lat = float(lonlat[1])
+            if (math.isfinite(lon) and math.isfinite(lat)
+                    and -180.0 <= lon <= 180.0 and -90.0 <= lat <= 90.0):
+                valid_coords = True
+        except (TypeError, ValueError):
+            pass
+    if not valid_coords:
+        errors.append("Koordinat [lon, lat] tidak valid.")
+
+    expected = spec.get("expected")
+    if expected not in GROUND_TRUTH_LABELS:
+        errors.append(
+            "Ground truth harus 'inundated' atau 'safe' (bukan TP/TN/FP/FN)."
+        )
+
+    overrides = spec.get("events")
+    if overrides is not None:
+        if not isinstance(overrides, dict):
+            errors.append("Override event harus berupa dictionary.")
+        else:
+            for ev, lbl in overrides.items():
+                if ev not in EVENTS:
+                    errors.append("Event %r tidak terdaftar di config.EVENTS." % ev)
+                elif lbl is not None and lbl not in GROUND_TRUTH_LABELS:
+                    errors.append(
+                        "Label event %s harus 'inundated', 'safe', atau None." % ev
+                    )
+
+    if valid_coords:
+        if require_inside_aoi and not point_in_aoi(lonlat):
+            errors.append("Titik baru harus berada di dalam poligon AOI.")
+        near_name, near_dist = nearest_point(
+            lonlat, existing=existing, exclude_name=exclude_name
+        )
+        if near_name is not None and near_dist < MIN_POINT_SPACING_M:
+            errors.append(
+                "Jarak ke titik %r hanya %.1f m (minimal %.0f m)."
+                % (near_name, near_dist, MIN_POINT_SPACING_M)
+            )
+
+    if require_metadata:
+        observed_on = spec.get("observed_on")
+        if not isinstance(observed_on, str) or not observed_on.strip():
+            errors.append("Tanggal pengamatan (observed_on) wajib diisi (YYYY-MM-DD).")
+        else:
+            try:
+                dt.date.fromisoformat(observed_on.strip())
+            except ValueError:
+                errors.append(
+                    "Format observed_on harus YYYY-MM-DD (diterima: %r)." % observed_on
+                )
+        source = spec.get("source")
+        if not isinstance(source, str) or not source.strip():
+            errors.append("Sumber informasi (source) wajib diisi.")
+
+    return errors
+
+
+def save_validation_points(points, path=VALIDATION_POINTS_PATH):
+    """Atomically persist validation points and refresh VALIDATION_POINTS in-place."""
+    if not isinstance(points, dict):
+        raise ValueError("Data titik validasi harus berupa dictionary")
+    for name, spec in points.items():
+        _validate_entry_labels(name, spec)
+
+    tmp_path = path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as handle:
+        json.dump(points, handle, indent=2, ensure_ascii=False)
+        handle.write("\n")
+    os.replace(tmp_path, path)
+
+    if os.path.abspath(path) == os.path.abspath(VALIDATION_POINTS_PATH):
+        VALIDATION_POINTS.clear()
+        VALIDATION_POINTS.update(points)
+
+
+def validation_summary(points=None):
+    """Summarise counts of validation points relative to Gate V1 requirements."""
+    points = VALIDATION_POINTS if points is None else points
+    pos_total = neg_total = pos_in = neg_in = 0
+    outside = []
+    missing_meta = []
+    for name, spec in points.items():
+        inside = point_in_aoi(spec["lonlat"])
+        if spec.get("expected") == "inundated":
+            pos_total += 1
+            if inside:
+                pos_in += 1
+        elif spec.get("expected") == "safe":
+            neg_total += 1
+            if inside:
+                neg_in += 1
+        if not inside:
+            outside.append(name)
+        if not spec.get("observed_on") or not (spec.get("source") or "").strip():
+            missing_meta.append(name)
+    return {
+        "total": len(points),
+        "positive_total": pos_total,
+        "negative_total": neg_total,
+        "positive_in_aoi": pos_in,
+        "negative_in_aoi": neg_in,
+        "outside_aoi": outside,
+        "missing_metadata": missing_meta,
+    }
 
 
 def label_for(name, event=None):

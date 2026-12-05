@@ -2,23 +2,18 @@
 
 ## 1. Project Identity
 
-- **Research Direction:** Applied Research (Case Study)
+- **Research Direction:** Capstone Project Praktikum Pengolahan Citra Digital (2 Tahap: Fase 1 Full PCD Klasik, Fase 2 + Machine Learning Sederhana)
 
-- **Title:** Analysis of Changes in the Distribution of Water Inundation That May Disrupt Rice Fields Using Classical Digital Image Processing Based on Sentinel-2 in Citrajaya Village, Subang Regency
+- **Title:** Analysis of Changes in the Distribution of Water Inundation That May Disrupt Rice Fields Using Digital Image Processing Based on Sentinel-2 in Citrajaya Village, Subang Regency
 - **Title (id):** Analisis Perubahan Sebaran Genangan Air Menggunakan Pengolahan Citra Digital Berbasis Sentinel-2 di Pesawahan Desa Citrajaya, Kabupaten Subang
 
-- **Study Location:** Desa Citrajaya, Kabupaten Subang, Java Barat.
+- **Study Location:** Desa Citrajaya, Kabupaten Subang, Jawa Barat.
 
-- **Area of Interest (AOI) Specifications [subject to change if adjustments are required]:**
+- **Area of Interest (AOI) Specifications:**
 
-  - **Bounding Box (Overall Area):** [107.8050, -6.4000, 107.8350, -6.3850]
+  - **Survey Polygon (`config.AOI_RING`):** 28 vertices, geodesic area **172.7 ha** (~1.9 km × 1.7 km), replacing an earlier exploratory bounding box.
 
-  - **Target Validation Points:**
-
-    1. Sawah Kontrak 1 (Potentially Inundated): [107.83064, -6.39555]
-    2. Sawah Impres (Safe): [107.80748, -6.39770]
-    3. Sawah PU & Keprak (Potentially Inundated): [107.81818, -6.38834]
-    4. Sawah Kontrak 2 (Potentially Inundated): [107.82643, -6.39678]
+  - **Validation Points Store (`src/validation_points.json`):** Managed via `src/config.py` and the blind labeling tab in `src/app.py` (initially 4 survey points: Sawah Kontrak 1, Sawah Impres [outside AOI], Sawah PU & Keprak, Sawah Kontrak 2; extensible via blind labeling with ≥ 60 m spacing and metadata).
 
 ## 2. Background & Actual Technical Constraints
 
@@ -30,23 +25,20 @@
 
 - **Proposed Solution:** Develop an automated mapping system using a SWIR-based water index, combined with a *linear feature preservation* technique to retain river shapes while removing land-related *noise*.
 
-## 3. Methodology (Classical Digital Image Processing)
+## 3. Two-Phase Methodology (Capstone Praktikum PCD)
 
-Exclusively uses pixel-based algorithms and spatial operations (No *Machine Learning*).
+- **Phase 1 (`v2` — First Half of Semester, Implemented):** Exclusively uses classical pixel-based algorithms and spatial operations (No *Machine Learning*).
+- **Phase 2 (`v3` — Late December / Early January, Planned):** Adds lightweight Machine Learning (e.g., *K-Means* / *Decision Tree* / *Random Forest* on multi-band + spectral features) to reduce false positives from saturated tillage soil, followed by the same `morphology.clean()` post-processing.
 
-- **Primary Data:** Sentinel-2 Level-2A satellite imagery (10 m resolution).
+- **Primary Data:** Sentinel-2 Level-2A surface reflectance (`COPERNICUS/S2_SR_HARMONIZED`, 10 m B2/B3/B4/B8, 20 m B11 resampled to 10 m, plus SCL).
 
-- **Example of the Image Processing Workflow:**
+- **Phase 1 Image Processing Workflow:**
 
-  1. **Cloud Masking:** Filter clouds using the QA60 band, with relaxed tolerance during the peak of the rainy season.
-
-  2. **Water Extraction (MNDWI):** Use a combination of the *Green* (B3) and *Short-Wave Infrared* (B11) bands to ensure that sediment-laden/turbid water is still captured and detected as a water body.
-
-  3. **Thresholding:** Apply a threshold (example: > 0.05) to extract a binary map.
-
-  4. **Noise Removal & River Preservation:** Modify morphological operations to prevent the loss of linear feature connectivity (rivers). *(Note: The specific method is currently being reviewed based on the literature.)*
-
-  5. **Multitemporal Analysis:** Compare inundation during rainfall (T1) and after rainfall (T2) to identify persistent inundation.
+  1. **Cloud Masking & Median Composite:** Mask clouds, cloud shadows, and cirrus per pixel using `SCL` (default) in `src/sentinel.py` (`qa60` and `strict` retained as selectable baselines; `QA60` alone over-rejects clear scenes at this humid AOI).
+  2. **Water Extraction (MNDWI vs NDWI):** Use MNDWI `(Green - SWIR1) / (Green + SWIR1)` so sediment-laden turbid water is separated from wet soil (`src/indices.py`), keeping NDWI as comparison baseline.
+  3. **Multitemporal Delta & Thresholding:** Compute `delta MNDWI` (`event - reference`) and apply calibrated operating point `0.05` (`src/calibrate_threshold.py`), corroborated by label-free Otsu (`0.045`).
+  4. **Noise Removal & River Preservation:** Apply 17-orientation path opening with 1-pixel dilation/erosion (`preserve_linear`, length 15 px) and closing (`src/morphology.py`) so narrow Kali Cigadung / Kali Anyar channels survive while bunds and specks are removed.
+  5. **Null-Model Control:** Run the identical chain across 17 quiet 16-day windows (`src/null_model.py`) to quantify seasonal cropping-stage confounds.
 
 ## 4. Data Status & Verification (Current State)
 
@@ -79,17 +71,15 @@ The system is vulnerable to complete cloud cover throughout the T1 or T2 duratio
   - `README.md`: General project documentation.
   - `paper-references/`: Directory containing literature regarding turbid water detection and morphological linear feature preservation.
 
-## 2. Core Methodologies [May Change]
-Agents generating code or analytical pipelines must adhere to the following classical digital image processing workflow. **Do NOT use Machine Learning/Deep Learning models.**
+## 2. Core Methodologies (Two-Phase Capstone Rules)
+- **Phase 1 (`v2`):** Must adhere strictly to classical digital image processing operators. **Do NOT add Machine Learning/Deep Learning models to Phase 1 pipelines.**
+- **Phase 2 (`v3`):** Simple ML models may be added in dedicated modules/notebooks as a comparative extension built on top of Phase 1 cloud masking, feature extraction, and morphological post-processing (`morphology.clean()`).
 
-1.  **Cloud Masking:** Always implement cloud and cirrus masking using the `QA60` band. Assume high cloud cover since the target events occur during the tropical wet season (e.g., January/February).
-2.  **Water Extraction (MNDWI):** Use the Modified Normalized Difference Water Index (MNDWI) utilizing Green and SWIR bands. 
-    *   *Why:* The floodwater and nearby rivers carry heavy sediments (turbid water). Standard NDWI (Green/NIR) fails here.
-3.  **Thresholding:** Apply strict empirical thresholds (e.g., > 0.05) or automatic thresholding (like Otsu) to separate water from land/wet mud.
-4.  **Morphological Filtering & Linear Feature Preservation:** 
-    *   Apply morphological operations (Opening/Closing, `focal_min`, `focal_max`) to remove noise (e.g., wet mud, small puddles).
-    *   *CRITICAL RULE:* Agents must implement strategies (e.g., directional filters, adjusted structuring elements) to ensure that narrow linear water bodies (rivers) are NOT erased during the erosion/focal_min process.
-5.  **Multitemporal Analysis:** Compare water masks between Time 1 (T1: Peak rain/inundation) and Time 2 (T2: 3-14 days post-rain). Persistent water (Water at T1 AND Water at T2) indicates agricultural hazard.
+1.  **Cloud Masking:** Default to `SCL` per-pixel masking (`CLOUD_MASK_MODE = "scl"` in `src/config.py`) with `MAX_CLOUDY_PIXEL_PERCENTAGE = 100`. Keep `qa60` and `strict` available for comparison.
+2.  **Water Extraction (MNDWI):** Use Modified Normalized Difference Water Index (`MNDWI`: Green B3 and SWIR1 B11) for sediment-laden water; retain `NDWI` as comparison baseline.
+3.  **Delta & Thresholding:** Use `delta MNDWI` (`event - reference`) with operating threshold `0.05`, corroborated by label-free Otsu (`0.045`) and verified against `src/validation_points.json` (never add points after viewing index values — use the blind labeling tab in `src/app.py`).
+4.  **Morphological Filtering & Linear Feature Preservation:** Apply `morphology.clean()` (`preserve_linear` 17-direction path opening + closing) so narrow 1–2 px river channels are retained while field bunds and isolated specks are removed.
+5.  **Null-Model Control:** Compare event extent against quiet-window null distribution (`src/null_model.py`) before making spatial-extent claims.
 
 ## 3. Operational Rules for AI Agents
 - **Code Generation:** When generating Python/GEE API code, ensure it is optimized for Earth Engine server-side execution. Avoid unnecessary client-side loops (`getInfo()`) unless absolutely required for exporting metrics.

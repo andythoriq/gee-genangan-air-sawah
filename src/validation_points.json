@@ -1,0 +1,30 @@
+{
+  "Sawah Kontrak 1": {
+    "lonlat": [107.83064, -6.39555],
+    "expected": "inundated",
+    "observed_on": null,
+    "source": "survei awal",
+    "events": {}
+  },
+  "Sawah Impres": {
+    "lonlat": [107.80748, -6.39770],
+    "expected": "safe",
+    "observed_on": null,
+    "source": "survei awal",
+    "events": {}
+  },
+  "Sawah PU & Keprak": {
+    "lonlat": [107.81818, -6.38834],
+    "expected": "inundated",
+    "observed_on": null,
+    "source": "survei awal",
+    "events": {}
+  },
+  "Sawah Kontrak 2": {
+    "lonlat": [107.82643, -6.39678],
+    "expected": "inundated",
+    "observed_on": null,
+    "source": "survei awal",
+    "events": {}
+  }
+}

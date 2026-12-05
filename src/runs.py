@@ -12,6 +12,8 @@ import json
 import os
 import urllib.request
 
+import config
+
 RUNS_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "runs"
 )
@@ -64,13 +66,22 @@ def _summary(result, note, saved_at):
         "",
         "## Titik validasi",
         "",
-        "| Titik | Ground truth | Nilai |",
-        "|---|---|---|",
+        "| Titik | Ground truth | Nilai | Observed on | Source |",
+        "|---|---|---|---|---|",
     ]
     for point in result["points"]:
         shown = "-" if point["value"] is None else "%.3f" % point["value"]
-        lines.append("| %s | %s | %s |"
-                     % (point["name"], point["expected"] or "-", shown))
+        meta = config.VALIDATION_POINTS.get(point["name"], {})
+        lines.append(
+            "| %s | %s | %s | %s | %s |"
+            % (
+                point["name"],
+                point["expected"] or "-",
+                shown,
+                meta.get("observed_on") or "-",
+                meta.get("source") or "-",
+            )
+        )
 
     lines += [
         "",
@@ -112,9 +123,16 @@ def save(result, note=""):
 
     with open(os.path.join(folder, "points.csv"), "w", newline="") as handle:
         writer = csv.writer(handle)
-        writer.writerow(["point", "expected", "value"])
+        writer.writerow(["point", "expected", "value", "observed_on", "source"])
         for point in result["points"]:
-            writer.writerow([point["name"], point["expected"] or "", point["value"]])
+            meta = config.VALIDATION_POINTS.get(point["name"], {})
+            writer.writerow([
+                point["name"],
+                point["expected"] or "",
+                point["value"],
+                meta.get("observed_on") or "",
+                meta.get("source") or "",
+            ])
 
     with open(os.path.join(folder, "sweep.csv"), "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(result["sweep"][0].keys()))

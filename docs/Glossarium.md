@@ -2,7 +2,7 @@
 
 Daftar istilah yang dipakai di seluruh proyek: kode di `src/`, laporan di `docs/`, dan percakapan
 teknis sehari-hari. Ditulis untuk orang yang baru masuk ke proyek ini — mahasiswa berikutnya,
-pembimbing, atau penguji.
+dosen pengampu, atau penguji.
 
 Cara pakai: cari istilahnya, baca kolom **arti**, lalu kolom **di proyek ini** untuk melihat angka atau
 pilihan yang benar-benar dipakai. Istilah asing dipertahankan dalam tanda kurung karena kode dan
@@ -47,6 +47,7 @@ Urutan bagian:
 | **Cirrus** | Awan tipis tinggi yang sulit terlihat tetapi menggeser nilai spektral. | SCL kelas 10, dibuang. |
 | **Tutupan awan per scene** (CLOUDY_PIXEL_PERCENTAGE) | Persentase piksel berawan dalam satu scene, dihitung untuk seluruh scene, bukan untuk AOI. | Di AOI ini semua scene bernilai 70–100%, jadi filter di bawah 100 hanya membuang scene yang sebenarnya masih berguna. |
 | **Cakupan** (coverage) | Persentase AOI yang benar-benar punya piksel valid setelah masking. | Angka pertama yang harus dilihat sebelum mempercayai hasil apa pun. |
+| **Frekuensi awan** | Fraksi scene dalam satu jendela waktu yang pikselnya ditolak oleh masker awan. | Ditampilkan pada tampilan *side-by-side* citra mentah di `src/app.py` (kuning → merah) untuk menunjukkan area yang tetap terganggu kabut/awan meski lolos komposit median. |
 | **Komposit** | Citra gabungan dari beberapa scene dalam satu jendela waktu. | Median, bukan rata-rata, supaya satu scene berawan tidak menarik nilai. |
 | **Median** | Nilai tengah dari sekumpulan nilai setelah diurutkan. | Dipakai di dua tempat: median reflektan lalu indeks (index-of-median), atau indeks per scene lalu median (median-of-index). |
 | **Jendela waktu** (window) | Rentang tanggal yang digabung menjadi satu komposit. | 4 hari untuk t1, 10 hari untuk t2, 16 hari di uji null-model. |
@@ -93,7 +94,9 @@ Urutan bagian:
 | **Titik validasi** | Lokasi di lapangan yang kondisinya diketahui, dipakai menguji prediksi citra. | 4 titik: Sawah Kontrak 1, Sawah Impres, Sawah PU & Keprak, Sawah Kontrak 2. |
 | **Kontrol negatif** | Titik yang seharusnya **tidak** tergenang. Tanpa ini, false positive tidak akan pernah terdeteksi. | Sawah Impres (`expected: "safe"`). Letaknya 1.051 m di luar AOI — kelemahan yang tercatat. |
 | **Buffer** | Lingkaran di sekitar titik untuk merata-ratakan beberapa piksel. | 30 m, sekitar 9 piksel 10 m. |
-| **Ground truth** | Kondisi sebenarnya di lapangan yang dijadikan acuan. | Hasil survei 4 sawah, dicatat sebagai "inundated" atau "safe". |
+| **Ground truth** | Kondisi sebenarnya di lapangan yang dijadikan acuan. | Hasil survei/wawancara petak sawah (`inundated` atau `safe`), disimpan di `src/validation_points.json`. |
+| **Label per event** | Override label ground truth untuk satu titik pada satu tanggal event tertentu (`events` di `validation_points.json` via `config.label_for()`). | Satu sawah bisa tergenang di Feb 2025 tetapi aman atau `None` (tidak diamati) di Jan 2026; titik `None` tidak masuk confusion matrix. |
+| **Blind labeling** (pelabelan buta) | Menambah/melabeli titik validasi tanpa melihat nilai indeks atau peta hasil deteksi agar bebas *label leakage*. | Menu **Kelola titik (blind)** di `src/app.py` hanya menampilkan basemap, poligon AOI, dan opsional area bebas awan (tanpa MNDWI/delta). |
 | **Confusion matrix** | Tabel 2×2 yang membandingkan prediksi dengan kenyataan. | Dihitung pada ambang operasi. |
 | **TP** (true positive) | Tergenang dan diprediksi air. | 2 titik. |
 | **FN** (false negative) | Tergenang tetapi diprediksi kering. | 0 titik. |
@@ -145,6 +148,7 @@ Urutan bagian:
 | **reduceRegion** | Fungsi Earth Engine untuk meringkas nilai citra di dalam satu poligon. | Dipakai untuk luas, cakupan, dan histogram. |
 | **Null model** (kontrol null) | Menjalankan pipeline yang sama pada kondisi yang seharusnya tidak menghasilkan apa-apa, untuk melihat seberapa besar "hasil" yang muncul tanpa sebab. | 17 jendela tenang 2025: median 17,9 ha, maksimum 88,7 ha. |
 | **Lantai** (floor) | Nilai yang tetap muncul saat tidak ada kejadian; batas bawah yang harus dilampaui agar sebuah angka bermakna. | 17,9 ha (median jendela tenang). Angka banjir 43,4 ha tidak jauh di atasnya. |
+| **p90 null** | Persentil ke-90 dari distribusi luas jendela tenang pada kontrol null-model; batas atas 90% variasi musiman normal. | **64,4 ha** dari 14 jendela tenang terpakai (`outputs/null_model.csv`). Angka banjir 43,4 ha (peringkat 10/14) masih berada di bawahnya. |
 | **Perancu** (confound) | Faktor lain yang berubah bersamaan dan ikut terukur, sehingga sulit dipisahkan dari efek yang dicari. | Perubahan fase tanam adalah perancu utama proyek ini. |
 | **Artefak** | Angka atau pola yang tampak seperti temuan tetapi berasal dari metode, bukan dari lapangan. | 88,7 ha di Agustus 2025 adalah artefak fase tanam. |
 | **Peringkat** (rank) | Posisi satu nilai di dalam sebaran nilai lain. | Angka banjir lebih tinggi dari 10 dari 14 jendela tenang. |
@@ -190,6 +194,6 @@ Urutan bagian:
 | **Run** | Satu eksekusi analisis dengan satu set parameter. | Disimpan di `outputs/runs/<waktu>_<label>/`. |
 | **Modul** | Satu berkas Python dengan satu tanggung jawab. | `config`, `sentinel`, `indices`, `calibrate_threshold`, `morphology`, `compare_baseline`, `null_model`, `runs`, `app`. |
 | **Laporan kerja** | Catatan proses dan temuan, bukan laporan akhir. | `docs/agent-reports/2026-11-05-data-availability-and-threshold.md`. |
-| **Laporan proses** | Ringkasan alur dan temuan untuk presentasi atau review. | `docs/laporan-2026-11-06.md`. |
+| **Laporan proses** | Ringkasan alur dan temuan untuk presentasi atau review. | `docs/agent-reports/laporan-2026-11-06.md`. |
 | **Ambang terkalibrasi** | Ambang yang dipilih berdasarkan bukti, bukan nilai bawaan. | `config.CALIBRATED_DELTA_THRESHOLD = 0.05`. |
 | **Ambang pratinjau** | Ambang kasar khusus untuk menggambar peta percobaan. | `config.PREVIEW_THRESHOLD = 0.0`. Jangan dipakai untuk kesimpulan. |

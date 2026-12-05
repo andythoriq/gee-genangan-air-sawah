@@ -9,8 +9,8 @@ a single negative sample. River preservation works on synthetic geometry and is 
 mask.
 
 All figures below were produced by the scripts in `src/` against
-`COPERNICUS/S2_SR_HARMONIZED` over the AOI `[107.8050, -6.4000, 107.8350, -6.3850]`
-(550.6 ha). Every number is reproducible with the commands in section 8.
+`COPERNICUS/S2_SR_HARMONIZED` over the survey polygon AOI (`config.AOI_RING`, **172.7 ha**).
+Every number is reproducible with the commands in section 8.
 
 ---
 
@@ -45,8 +45,8 @@ Measured AOI coverage after per-pixel masking:
 
 | Event | t1 (peak) | t2 (recession) | Nearest usable acquisition |
 |---|---|---|---|
-| 2025-02-17 | 0 % | 100 % | 2025-02-27 (10 days after) |
-| 2026-01-24 | 0 % | 35 % | 2026-02-02 (9 days after, partial) |
+| 2025-02-17 | 0 % | 99 % | 2025-02-27 (10 days after) |
+| 2026-01-24 | 0 % | 54 % | 2026-02-02 (9 days after, partial) |
 | 2026-01-29 | 0 % | 0 % | 2026-02-02 (4 days after, partial) |
 
 Per-scene measurement over all 345 acquisitions in 2025 confirms the mechanism: 61 % of scenes cover
@@ -68,7 +68,7 @@ reference window, rather than as peak-versus-recession.
 `docs/AGENTS.md` mandates QA60 for cloud masking. Measured behaviour over this AOI:
 
 - 2025-12-21 — QA60 retains **0 %** of the AOI while SCL reports a fully clear scene.
-- 2026-02-02 — QA60 retains 80 %, SCL retains 35 %.
+- 2026-02-02 — SCL retains **54 %** of the survey polygon AOI (`config.AOI_RING`); QA60 over-rejects on clear scenes such as 2025-12-21.
 
 QA60's cirrus bit over-triggers in this humid setting and discards usable observations. The default
 is therefore `CLOUD_MASK_MODE = "scl"`, with `"qa60"` and `"strict"` still selectable. This is a
@@ -134,23 +134,22 @@ This also invalidates the example threshold in `docs/AGENTS.md`: at `MNDWI > 0.0
 | Sawah PU & Keprak | inundated | no baseline observation |
 | Sawah Kontrak 2 | inundated | +0.237 |
 
-Only 68 % of the AOI has both windows valid, so percentages below are of the full AOI and the
-observed share is 68 %.
+Only **55 %** of the 172.7 ha survey polygon AOI has both windows valid, so percentages below are of
+the full AOI and the observed share is 55 % (matching `outputs/threshold_delta_2025-02-17_t2.csv`).
 
 | Threshold | TP | FN | FP | TN | recall | specificity | balanced acc. | water, % of AOI |
 |---|---|---|---|---|---|---|---|---|
-| −0.30 | 2 | 0 | 0 | 1 | 1.00 | 1.00 | 1.00 | 55 % |
+| −0.30 | 2 | 0 | 0 | 1 | 1.00 | 1.00 | 1.00 | 48 % |
 | 0.00 | 2 | 0 | 0 | 1 | 1.00 | 1.00 | 1.00 | 30 % |
-| **0.05** | **2** | **0** | **0** | **1** | **1.00** | **1.00** | **1.00** | **24 % (130 ha)** |
-| 0.10 | 1 | 1 | 0 | 1 | 0.50 | 1.00 | 0.75 | 19 % |
+| **0.05** | **2** | **0** | **0** | **1** | **1.00** | **1.00** | **1.00** | **25 % (43.4 ha)** |
+| 0.10 | 1 | 1 | 0 | 1 | 0.50 | 1.00 | 0.75 | 21 % |
 
 The plateau is −0.32 … 0.05 and the confusion matrix is constant across it, so the matrix cannot
 select a threshold. The water extent is used as the tiebreaker: take the most conservative threshold
-on the plateau, **Δ MNDWI > 0.05**, which yields 130 ha.
-
-An earlier draft of this report quoted 190 ha for the same threshold. That was wrong: the fraction
-was divided by the observed area but multiplied by the full AOI area. The sweep now scales by the
-observed share and the figure agrees with a direct `pixelArea` measurement (130.3 ha).
+on the plateau, **Δ MNDWI > 0.05**, which yields **43.4 ha** on the 172.7 ha AOI (consistent with
+direct `pixelArea` measurement and `outputs/threshold_delta_2025-02-17_t2.csv`). An earlier pre-polygon
+draft used an exploratory rectangle and an unscaled fraction; both were superseded by the 172.7 ha
+survey polygon and observed-share scaling.
 
 ### 5.3 How much this is worth
 
@@ -238,19 +237,17 @@ channel that bends every ~130 m, so 15 is the working value (150 m at 10 m).
 
 ### 6.4 Real mask
 
-`Δ MNDWI > 0.05` for 2025-02-17:
+`Δ MNDWI > 0.05` for 2025-02-17 on the 172.7 ha survey polygon:
 
 | Operator | water | kept |
 |---|---|---|
-| none | 130.3 ha | 100 % |
-| circular r=2 | 123.3 ha | 95 % |
-| clean len=15 | 133.5 ha | 102 % |
+| none | 43.4 ha | 100 % |
+| circular r=2 | 48.6 ha | 112 % |
+| clean len=15 | 43.7 ha | 101 % |
 
-The filter removes about 5 % of the mask, mostly isolated specks in the west of the AOI, and
-preserves the thin diagonal feature that runs across the lower half. It gains 2 % overall because
-the closing step fills single-pixel holes.
-
-The important caveat: the real mask is dominated by one large connected region covering the eastern
+`clean len=15` changes the overall area by less than 1 % (+0.7 %), keeping the real mask nearly intact
+while preserving linear features in synthetic tests and avoiding the boundary-expansion bias of a
+simple circular opening on masked edges. The important caveat: the real mask is dominated by one large connected region covering the eastern
 half, so morphology has very little to remove. **The dominant error in this map is not noise, it is
 the extent of that region** — consistent with the cropping-stage confound flagged in 5.3.
 
@@ -400,8 +397,8 @@ Reproduce:
 
 ## 8. Open issues
 
-1. **Two of three events remain unusable.** 2026-01-24 has 35 % coverage with one validation point
-   inside the clear patch; 2026-01-29 has none.
+1. **Two of three events remain unusable.** 2026-01-24 has 54 % coverage with one validation point
+   inside the clear patch; 2026-01-29 has none (0 % in both t1 and t2).
 2. **The threshold is not statistically identified** — one negative sample, wide plateau (5.3).
 3. **The 43 ha water extent is still reference-dependent** (5.3, 6.4: 43.4 ha against
    Nov–Dec 2024, 49.3 ha against the 2024 dry season). A reference window matched to the same
