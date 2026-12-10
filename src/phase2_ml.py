@@ -11,11 +11,11 @@ Model yang dijalankan (server-side Google Earth Engine, tanpa scikit-learn):
    dengan Leave-One-Plot-Out Cross-Validation (LOPO-CV) pada blok validasi.
 3. Pembersihan morfologi pelestarian sungai (`morphology.clean(length=15)`).
 
-Luaran (di outputs/phase2/, tanpa Streamlit):
-- perbandingan_fase1_vs_fase2_<event>_<window>.csv
-- feature_importance_<event>_<window>.csv
-- peta_fase2_petani_<event>_<window>.html
-- peta_fase2_petani_<event>_<window>.png
+Luaran (tanpa Streamlit):
+- results/perbandingan_fase1_vs_fase2_<event>_<window>.csv
+- results/feature_importance_<event>_<window>.csv
+- figures/peta_fase2_petani_<event>_<window>.html
+- figures/peta_fase2_petani_<event>_<window>.png
 
 Contoh penggunaan:
     python src/phase2_ml.py --event 2025-02-17 --window t2
@@ -46,7 +46,8 @@ import morphology
 import sentinel
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_DIR = os.path.join(ROOT_DIR, "outputs", "phase2")
+FIG_DIR = os.path.join(ROOT_DIR, "figures")
+RES_DIR = os.path.join(ROOT_DIR, "results")
 
 FEATURE_BANDS = [
     "B2", "B3", "B4", "B8", "B11", "B12",
@@ -399,7 +400,8 @@ def build_phase2_png(event, event_range, rows, event_comp, f1_clean, rf_clean, g
 
 def main():
     args = parse_args()
-    os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(FIG_DIR, exist_ok=True)
+    os.makedirs(RES_DIR, exist_ok=True)
     sentinel.init()
 
     geom = sentinel.aoi()
@@ -490,7 +492,7 @@ def main():
     ]
 
     tag = "%s_%s" % (args.event, args.window)
-    out_csv = os.path.join(OUT_DIR, "perbandingan_fase1_vs_fase2_%s.csv" % tag)
+    out_csv = os.path.join(RES_DIR, "perbandingan_fase1_vs_fase2_%s.csv" % tag)
     with open(out_csv, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=[
             "metode", "tp", "fn", "fp", "tn",
@@ -508,7 +510,7 @@ def main():
 
     # Simpan feature importance Random Forest
     imp_dict = rf_clf.explain().get("importance").getInfo() or {}
-    out_imp = os.path.join(OUT_DIR, "feature_importance_%s.csv" % tag)
+    out_imp = os.path.join(RES_DIR, "feature_importance_%s.csv" % tag)
     with open(out_imp, "w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(["fitur", "importance"])
@@ -517,14 +519,14 @@ def main():
 
     # Format untuk panel HTML/PNG
     panel_rows = [{**r, "balanced_acc": r["balanced"]} for r in rows]
-    out_html = os.path.join(OUT_DIR, "peta_fase2_petani_%s.html" % tag)
+    out_html = os.path.join(FIG_DIR, "peta_fase2_petani_%s.html" % tag)
     build_phase2_html(
         args.event, args.window, event_range, panel_rows,
         event_comp, f1_clean, km_clean, rf_clean, total_ha, out_html,
     )
 
     if not args.no_png:
-        out_png = os.path.join(OUT_DIR, "peta_fase2_petani_%s.png" % tag)
+        out_png = os.path.join(FIG_DIR, "peta_fase2_petani_%s.png" % tag)
         build_phase2_png(
             args.event, event_range, panel_rows, event_comp, f1_clean, rf_clean, geom, out_png
         )

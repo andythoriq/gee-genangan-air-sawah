@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_5f48e3330dd9c8f8ecc68596ec055327 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+    <div style="position:fixed;bottom:20px;left:20px;z-index:9999;background:rgba(255,255,255,0.95);
+         padding:12px 14px;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.18);
+         font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;color:#1e293b;max-width:340px;">
+      <div style="font-weight:700;font-size:13px;margin-bottom:4px;">
+        Peta Genangan Fase 2 (Multi-Band ML) — Desa Citrajaya
+      </div>
+      <div style="color:#475569;margin-bottom:8px;">
+        Kejadian: <b>2025-02-17</b> (2025-02-22 s.d. 2025-03-04) | Total Sawah: 172.0 ha
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:8px;">
+        <thead><tr style="border-bottom:1px solid #cbd5e1;">
+          <th style="text-align:left;">Metode</th>
+          <th style="text-align:right;">Bal.Acc</th>
+          <th style="text-align:right;">Luas</th>
+        </tr></thead>
+        <tbody><tr><td>Fase 1 (delta MNDWI > 0.05)</td><td style='text-align:right'>0.514</td><td style='text-align:right'>43.7 ha</td></tr><tr><td>Fase 2 K-Means (k=4)</td><td style='text-align:right'>0.486</td><td style='text-align:right'>44.7 ha</td></tr><tr><td>Fase 2 Decision Tree (CART)</td><td style='text-align:right'>0.443</td><td style='text-align:right'>62.5 ha</td></tr><tr><td>Fase 2 Random Forest (50 trees)</td><td style='text-align:right'>0.200</td><td style='text-align:right'>54.8 ha</td></tr></tbody>
+      </table>
+      <div style="font-size:11px;color:#475569;">
+        Gunakan kontrol layer di kanan atas untuk membandingkan hasil Fase 1 (indeks tunggal)
+        dengan Fase 2 (K-Means & Random Forest).
+      </div>
+    </div>
+    
+    
+            <div class="folium-map" id="map_5f48e3330dd9c8f8ecc68596ec055327" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_5f48e3330dd9c8f8ecc68596ec055327 = L.map(
+                "map_5f48e3330dd9c8f8ecc68596ec055327",
+                {
+                    center: [-6.390304180229732, 107.82408922325355],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 15,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+            L.control.scale().addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+
+            
+
+        
+    
+            var tile_layer_c6a5a4017e63eeab9764767006379908 = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                {
+  "minZoom": 0,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "Esri, Maxar, Earthstar Geographics",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_c6a5a4017e63eeab9764767006379908.addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            var tile_layer_2c62eed00331020ce78ec751561476fa = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_2c62eed00331020ce78ec751561476fa.addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            var tile_layer_686c5b583d5767458abc276c81faf66d = L.tileLayer(
+                "https://earthengine.googleapis.com/v1/projects/tubes-pcd-praktik-004-019/maps/a1953e867c10dde486afca81d47cc758-1e87d6aec0df2fe4f788f579b27da474/tiles/{z}/{x}/{y}",
+                {
+  "minZoom": 0,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "Google Earth Engine",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            var tile_layer_7bd6c77668b673faab22b29ed5344e2e = L.tileLayer(
+                "https://earthengine.googleapis.com/v1/projects/tubes-pcd-praktik-004-019/maps/b0266359d762e0e671aa0a9062c02c37-a669ca8f5c68e00100b0686d02706700/tiles/{z}/{x}/{y}",
+                {
+  "minZoom": 0,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "Google Earth Engine",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 0.75,
+}
+
+            );
+        
+    
+            var tile_layer_eca35482e2277975080f00b5ad8ef1d0 = L.tileLayer(
+                "https://earthengine.googleapis.com/v1/projects/tubes-pcd-praktik-004-019/maps/032537b78acea66b5564a5e6a9c97424-d2d3015e9f0a1b17817ca6a4be2794df/tiles/{z}/{x}/{y}",
+                {
+  "minZoom": 0,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "Google Earth Engine",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 0.75,
+}
+
+            );
+        
+    
+            var tile_layer_3c58b72ce1933a331666639caf1c9cc8 = L.tileLayer(
+                "https://earthengine.googleapis.com/v1/projects/tubes-pcd-praktik-004-019/maps/03ce002fa86c6d0055329fc10c3287ec-1ac49484c9055122250a916eb8f8720b/tiles/{z}/{x}/{y}",
+                {
+  "minZoom": 0,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "Google Earth Engine",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 0.8,
+}
+
+            );
+        
+    
+            tile_layer_3c58b72ce1933a331666639caf1c9cc8.addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            var polygon_4e306762b40ec56dacb1b75f911d7044 = L.polygon(
+                [[-6.394861081048648, 107.8165453306055], [-6.39673527002107, 107.8238014273127], [-6.397987006207768, 107.829071492523], [-6.397869307819206, 107.8316331159016], [-6.396009647159473, 107.8315541615117], [-6.393750828438737, 107.8316033092338], [-6.393680375725702, 107.8305985245429], [-6.392676765843302, 107.8302398065243], [-6.393319311013563, 107.8294431266262], [-6.393349450502306, 107.8283203975], [-6.392059207697651, 107.8273315868247], [-6.391713856395225, 107.8280630914185], [-6.390372204285814, 107.8279930103718], [-6.388978292125958, 107.8284554469679], [-6.388125868780078, 107.8284388792987], [-6.38787954668033, 107.8266151862043], [-6.386552475718674, 107.8260754771643], [-6.384604546522718, 107.8269388620901], [-6.38434306626478, 107.8261966235703], [-6.383317417661558, 107.8254391878215], [-6.384590363778806, 107.824822002236], [-6.384279375413631, 107.8239231056402], [-6.384360755566918, 107.8226550575378], [-6.383429818809991, 107.8220460790959], [-6.382621354251695, 107.8210100116073], [-6.385181003255593, 107.8188460534374], [-6.389933594980659, 107.8172873065823], [-6.394861081048648, 107.8165453306055]],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#1d3557", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            var circle_marker_ba0d88a74938383457f39a31904ad7ab = L.circleMarker(
+                [-6.39555, 107.83064],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d90429", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_ba0d88a74938383457f39a31904ad7ab.bindTooltip(
+                `<div>
+                     Sawah Kontrak 1 (inundated)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_fa96aec574b374c971180b7bf5d1e6cb = L.circleMarker(
+                [-6.3977, 107.80748],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b8a3e", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_fa96aec574b374c971180b7bf5d1e6cb.bindTooltip(
+                `<div>
+                     Sawah Impres (safe)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_3719bd59deeef8fbb1e8c3a568b2a4fd = L.circleMarker(
+                [-6.38834, 107.81818],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d90429", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_3719bd59deeef8fbb1e8c3a568b2a4fd.bindTooltip(
+                `<div>
+                     Sawah PU & Keprak (inundated)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_15650fe46c51f694ddef454649697bd7 = L.circleMarker(
+                [-6.39678, 107.82643],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d90429", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_15650fe46c51f694ddef454649697bd7.bindTooltip(
+                `<div>
+                     Sawah Kontrak 2 (inundated)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_b28f48368dcf0c99b7eb5ec555132ad0 = L.circleMarker(
+                [-6.386208, 107.821784],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b8a3e", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_b28f48368dcf0c99b7eb5ec555132ad0.bindTooltip(
+                `<div>
+                     Blok Utara Tengah (N1) (safe)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_aa04c9dfadecf29c3cd1e9e19899baac = L.circleMarker(
+                [-6.388822, 107.81889],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b8a3e", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_aa04c9dfadecf29c3cd1e9e19899baac.bindTooltip(
+                `<div>
+                     Blok Barat Laut (N2) (safe)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_0aabbbe2d5aae51a759ef2a28df2324c = L.circleMarker(
+                [-6.389116, 107.823502],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b8a3e", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_0aabbbe2d5aae51a759ef2a28df2324c.bindTooltip(
+                `<div>
+                     Blok Tengah Utara (N3) (safe)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_84373613cb987655e6229e03258044f9 = L.circleMarker(
+                [-6.391461, 107.818758],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b8a3e", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_84373613cb987655e6229e03258044f9.bindTooltip(
+                `<div>
+                     Blok Barat Tengah (N4) (safe)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_8120763d78343805c796ba00b503b674 = L.circleMarker(
+                [-6.392173, 107.825203],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b8a3e", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_8120763d78343805c796ba00b503b674.bindTooltip(
+                `<div>
+                     Blok Tengah Timur (N5) (safe)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_9a184461e3e3d809f21f6ae9fc6be1e3 = L.circleMarker(
+                [-6.393998, 107.826465],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b8a3e", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_9a184461e3e3d809f21f6ae9fc6be1e3.bindTooltip(
+                `<div>
+                     Blok Tengah Tenggara (N6) (safe)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_f6638bf962c1414d9383897794a92c12 = L.circleMarker(
+                [-6.394336, 107.820046],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b8a3e", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_f6638bf962c1414d9383897794a92c12.bindTooltip(
+                `<div>
+                     Blok Barat Daya 1 (N7) (safe)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_2ba791d640d97f40583409931b35da27 = L.circleMarker(
+                [-6.395139, 107.822747],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b8a3e", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_2ba791d640d97f40583409931b35da27.bindTooltip(
+                `<div>
+                     Blok Barat Daya 2 (N8) (safe)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_621074eb5d590485e176cac2e745a1f4 = L.circleMarker(
+                [-6.389043, 107.827984],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d90429", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_621074eb5d590485e176cac2e745a1f4.bindTooltip(
+                `<div>
+                     Lekukan Kali Tengah (P1) (inundated)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ec68fb38568f33e9b4d66645dff37ff7 = L.circleMarker(
+                [-6.397281, 107.827647],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d90429", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_ec68fb38568f33e9b4d66645dff37ff7.bindTooltip(
+                `<div>
+                     Koridor Jalan Selatan (P2) (inundated)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ba92a4275f64468343438ab42be38f1c = L.circleMarker(
+                [-6.39656, 107.830355],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d90429", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5.5, "stroke": true, "weight": 1.2}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+        
+    
+            circle_marker_ba92a4275f64468343438ab42be38f1c.bindTooltip(
+                `<div>
+                     Bantaran Kali Tenggara (P3) (inundated)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var layer_control_361758508507c4f4264ca95f23dce872_layers = {
+                base_layers : {
+                    "Citra Satelit (Esri)" : tile_layer_c6a5a4017e63eeab9764767006379908,
+                    "Peta Jalan (OSM)" : tile_layer_2c62eed00331020ce78ec751561476fa,
+                },
+                overlays :  {
+                    "Sentinel-2 Kejadian" : tile_layer_686c5b583d5767458abc276c81faf66d,
+                    "Fase 1: Delta MNDWI \u003e 0.05 (Oranye)" : tile_layer_7bd6c77668b673faab22b29ed5344e2e,
+                    "Fase 2: K-Means + Morfologi (Biru)" : tile_layer_eca35482e2277975080f00b5ad8ef1d0,
+                    "Fase 2: Random Forest + Morfologi (Merah)" : tile_layer_3c58b72ce1933a331666639caf1c9cc8,
+                },
+            };
+            let layer_control_361758508507c4f4264ca95f23dce872 = L.control.layers(
+                layer_control_361758508507c4f4264ca95f23dce872_layers.base_layers,
+                layer_control_361758508507c4f4264ca95f23dce872_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_5f48e3330dd9c8f8ecc68596ec055327);
+
+        
+</script>
+</html>

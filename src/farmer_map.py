@@ -43,7 +43,8 @@ import morphology
 import sentinel
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_DIR = os.path.join(ROOT_DIR, "outputs", "farmer_maps")
+FIG_DIR = os.path.join(ROOT_DIR, "figures")
+RES_DIR = os.path.join(ROOT_DIR, "results")
 
 
 def parse_args():
@@ -287,7 +288,8 @@ def write_summary_csv(event, window, stats, points, out_csv):
 
 def main():
     args = parse_args()
-    os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(FIG_DIR, exist_ok=True)
+    os.makedirs(RES_DIR, exist_ok=True)
     sentinel.init()
 
     geom = sentinel.aoi()
@@ -338,9 +340,9 @@ def main():
     points = cal.sample_points(delta_unclipped, args.event)
 
     tag = "%s_%s" % (args.event, args.window)
-    out_html = os.path.join(OUT_DIR, "peta_petani_%s.html" % tag)
-    out_png = os.path.join(OUT_DIR, "peta_petani_%s.png" % tag)
-    out_csv = os.path.join(OUT_DIR, "ringkasan_petani_%s.csv" % tag)
+    out_html = os.path.join(FIG_DIR, "peta_petani_%s.html" % tag)
+    out_png = os.path.join(FIG_DIR, "peta_petani_%s.png" % tag)
+    out_csv = os.path.join(RES_DIR, "ringkasan_petani_%s.csv" % tag)
 
     build_interactive_map(
         args.event, args.window, event_range, base_range, stats,

@@ -1,0 +1,22 @@
+# Ringkasan Peta Petani,2025-02-17,t2
+# Total Sawah (ha),171.98
+# Genangan Bersih (ha),43.71
+# Genangan Tinggi (ha),30.08
+# Genangan Sedang (ha),13.63
+
+titik_pantau,delta_mndwi,status_peta,catatan_lapangan
+Sawah Kontrak 1,0.0583,Genangan Sedang (Pantau),inundated
+Sawah Impres,-0.3293,Aman / Tidak Tergenang,safe
+Sawah PU & Keprak,,Tertutup Awan,inundated
+Sawah Kontrak 2,0.2366,Genangan Tinggi (Cek Segera),inundated
+Blok Utara Tengah (N1),0.1026,Genangan Sedang (Pantau),safe
+Blok Barat Laut (N2),,Tertutup Awan,safe
+Blok Tengah Utara (N3),0.3835,Genangan Tinggi (Cek Segera),safe
+Blok Barat Tengah (N4),-0.3705,Aman / Tidak Tergenang,safe
+Blok Tengah Timur (N5),,Tertutup Awan,safe
+Blok Tengah Tenggara (N6),0.1877,Genangan Tinggi (Cek Segera),safe
+Blok Barat Daya 1 (N7),0.099,Genangan Sedang (Pantau),safe
+Blok Barat Daya 2 (N8),-0.0408,Aman / Tidak Tergenang,safe
+Lekukan Kali Tengah (P1),0.0818,Genangan Sedang (Pantau),inundated
+Koridor Jalan Selatan (P2),0.3663,Genangan Tinggi (Cek Segera),inundated
+Bantaran Kali Tenggara (P3),-0.0612,Aman / Tidak Tergenang,inundated

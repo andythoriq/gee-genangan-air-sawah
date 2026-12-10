@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_2a315c48d10e6e6f71beeab6ec85334c {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+    <div style="
+        position: fixed; bottom: 20px; left: 20px; z-index: 9999;
+        background: rgba(255, 255, 255, 0.94); padding: 12px 14px;
+        border: 1px solid #cbd5e1; border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-size: 12px; color: #1e293b; max-width: 310px; line-height: 1.45;">
+      <div style="font-weight:700;font-size:13px;margin-bottom:4px;">
+        Peta Indikasi Genangan Sawah — Desa Citrajaya
+      </div>
+      <div style="color:#475569;margin-bottom:8px;">
+        Kejadian: <b>2025-02-17</b> (2025-02-22 s.d. 2025-03-04)<br>
+        Pembanding awal: 2024-11-01 s.d. 2024-12-31 | Cakupan bersih: 99%
+      </div>
+      <div style="margin-bottom:8px;">
+        <div><span style="display:inline-block;width:12px;height:12px;background:#d90429;margin-right:6px;vertical-align:middle;border-radius:2px;"></span>
+          <b>Genangan Tinggi:</b> 30.1 ha (prioritas cek drainase)</div>
+        <div><span style="display:inline-block;width:12px;height:12px;background:#f77f00;margin-right:6px;vertical-align:middle;border-radius:2px;"></span>
+          <b>Genangan Sedang:</b> 13.6 ha (pantau petak)</div>
+        <div><span style="display:inline-block;width:12px;height:12px;border:2px solid #1d3557;margin-right:6px;vertical-align:middle;"></span>
+          <b>Total Sawah:</b> 172.0 ha (Tergenang: <b>43.7 ha / 25.4%</b>)</div>
+      </div>
+      <div style="background:#fff7ed;border-left:3px solid #f77f00;padding:6px 8px;font-size:11px;color:#7c2d12;">
+        <b>Saran untuk Petani:</b> Periksa saluran pembuangan pada zona merah.
+        Genangan yang bertahan lebih dari 3–4 hari berisiko merusak padi muda.
+      </div>
+    </div>
+    
+    
+            <div class="folium-map" id="map_2a315c48d10e6e6f71beeab6ec85334c" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_2a315c48d10e6e6f71beeab6ec85334c = L.map(
+                "map_2a315c48d10e6e6f71beeab6ec85334c",
+                {
+                    center: [-6.390304180229732, 107.82408922325355],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 15,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+            L.control.scale().addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+
+            
+
+        
+    
+            var tile_layer_57758253bd049ec915b1ce3616523963 = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                {
+  "minZoom": 0,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "Esri, Maxar, Earthstar Geographics",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_57758253bd049ec915b1ce3616523963.addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+            var tile_layer_767e5c175b20defeef55aa7b7a845ca3 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_767e5c175b20defeef55aa7b7a845ca3.addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+            var tile_layer_dbf241d3eb25f7d8345067b1ad13cbcb = L.tileLayer(
+                "https://earthengine.googleapis.com/v1/projects/tubes-pcd-praktik-004-019/maps/a1953e867c10dde486afca81d47cc758-35940bc0033e19eedec2f63812291d1e/tiles/{z}/{x}/{y}",
+                {
+  "minZoom": 0,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "Google Earth Engine",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            var tile_layer_0384028c2ed77ecf89f2dd802be77479 = L.tileLayer(
+                "https://earthengine.googleapis.com/v1/projects/tubes-pcd-praktik-004-019/maps/9fad51b75caca85002d48859f34beed5-9bc5872ba4261322a0393ad7f89f855f/tiles/{z}/{x}/{y}",
+                {
+  "minZoom": 0,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "Google Earth Engine",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 0.75,
+}
+
+            );
+        
+    
+            tile_layer_0384028c2ed77ecf89f2dd802be77479.addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+            var tile_layer_f18a598e04ad3f143f93c6fdb845c978 = L.tileLayer(
+                "https://earthengine.googleapis.com/v1/projects/tubes-pcd-praktik-004-019/maps/d73e66bde802a1ed0e09457583334fcb-3e6d3862688f1885de6a4398b58233de/tiles/{z}/{x}/{y}",
+                {
+  "minZoom": 0,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "Google Earth Engine",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 0.85,
+}
+
+            );
+        
+    
+            tile_layer_f18a598e04ad3f143f93c6fdb845c978.addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+            var polygon_35015f54e59fe7c6775b37892b097ea3 = L.polygon(
+                [[-6.394861081048648, 107.8165453306055], [-6.39673527002107, 107.8238014273127], [-6.397987006207768, 107.829071492523], [-6.397869307819206, 107.8316331159016], [-6.396009647159473, 107.8315541615117], [-6.393750828438737, 107.8316033092338], [-6.393680375725702, 107.8305985245429], [-6.392676765843302, 107.8302398065243], [-6.393319311013563, 107.8294431266262], [-6.393349450502306, 107.8283203975], [-6.392059207697651, 107.8273315868247], [-6.391713856395225, 107.8280630914185], [-6.390372204285814, 107.8279930103718], [-6.388978292125958, 107.8284554469679], [-6.388125868780078, 107.8284388792987], [-6.38787954668033, 107.8266151862043], [-6.386552475718674, 107.8260754771643], [-6.384604546522718, 107.8269388620901], [-6.38434306626478, 107.8261966235703], [-6.383317417661558, 107.8254391878215], [-6.384590363778806, 107.824822002236], [-6.384279375413631, 107.8239231056402], [-6.384360755566918, 107.8226550575378], [-6.383429818809991, 107.8220460790959], [-6.382621354251695, 107.8210100116073], [-6.385181003255593, 107.8188460534374], [-6.389933594980659, 107.8172873065823], [-6.394861081048648, 107.8165453306055]],
+                {"bubblingMouseEvents": true, "color": "#1d3557", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#1d3557", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+            var circle_marker_2835581d8e9d6deee7e8c7e19436a39c = L.circleMarker(
+                [-6.39555, 107.83064],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#f77f00", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_85761802a92953b1b1b4014f4098e299 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_621647d980e650d7b7948dddf3557614 = $(`<div id="html_621647d980e650d7b7948dddf3557614" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Sawah Kontrak 1</b><br>Status Peta: <b style='color:#f77f00'>Genangan Sedang (Pantau)</b><br>Perubahan Kebasahan (&Delta;MNDWI): 0.058<br>Catatan Lapangan: Tergenang</div></div>`)[0];
+                popup_85761802a92953b1b1b4014f4098e299.setContent(html_621647d980e650d7b7948dddf3557614);
+            
+        
+
+        circle_marker_2835581d8e9d6deee7e8c7e19436a39c.bindPopup(popup_85761802a92953b1b1b4014f4098e299)
+        ;
+
+        
+    
+    
+            circle_marker_2835581d8e9d6deee7e8c7e19436a39c.bindTooltip(
+                `<div>
+                     Sawah Kontrak 1 — Genangan Sedang (Pantau)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_f301c189ab064adf78c1b41d9fd5ceee = L.circleMarker(
+                [-6.3977, 107.80748],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b8a3e", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_9b2a3ea613fcd53629a7f390bff8f13b = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_64a33476259fc161f0f0116e42163435 = $(`<div id="html_64a33476259fc161f0f0116e42163435" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Sawah Impres</b><br>Status Peta: <b style='color:#2b8a3e'>Aman / Tidak Tergenang</b><br>Perubahan Kebasahan (&Delta;MNDWI): -0.329<br>Catatan Lapangan: Aman</div></div>`)[0];
+                popup_9b2a3ea613fcd53629a7f390bff8f13b.setContent(html_64a33476259fc161f0f0116e42163435);
+            
+        
+
+        circle_marker_f301c189ab064adf78c1b41d9fd5ceee.bindPopup(popup_9b2a3ea613fcd53629a7f390bff8f13b)
+        ;
+
+        
+    
+    
+            circle_marker_f301c189ab064adf78c1b41d9fd5ceee.bindTooltip(
+                `<div>
+                     Sawah Impres — Aman / Tidak Tergenang
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_a3800d7aeb40d2b5eb446d4fa7015707 = L.circleMarker(
+                [-6.38834, 107.81818],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#6c757d", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_afe9e4603bc20bb225ab5c60635a0c10 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_f538803a895eaf342eb42e3269db6e01 = $(`<div id="html_f538803a895eaf342eb42e3269db6e01" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Sawah PU & Keprak</b><br>Status Peta: <b style='color:#6c757d'>Tertutup Awan</b><br>Perubahan Kebasahan (&Delta;MNDWI): n/a<br>Catatan Lapangan: Tergenang</div></div>`)[0];
+                popup_afe9e4603bc20bb225ab5c60635a0c10.setContent(html_f538803a895eaf342eb42e3269db6e01);
+            
+        
+
+        circle_marker_a3800d7aeb40d2b5eb446d4fa7015707.bindPopup(popup_afe9e4603bc20bb225ab5c60635a0c10)
+        ;
+
+        
+    
+    
+            circle_marker_a3800d7aeb40d2b5eb446d4fa7015707.bindTooltip(
+                `<div>
+                     Sawah PU & Keprak — Tertutup Awan
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_5a945365d463436a9a700f43d20868dd = L.circleMarker(
+                [-6.39678, 107.82643],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d90429", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_a87087e595b70519f384ebbce8f1c9e7 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_604c1a7f79824247afdf594092206d23 = $(`<div id="html_604c1a7f79824247afdf594092206d23" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Sawah Kontrak 2</b><br>Status Peta: <b style='color:#d90429'>Genangan Tinggi (Cek Segera)</b><br>Perubahan Kebasahan (&Delta;MNDWI): 0.237<br>Catatan Lapangan: Tergenang</div></div>`)[0];
+                popup_a87087e595b70519f384ebbce8f1c9e7.setContent(html_604c1a7f79824247afdf594092206d23);
+            
+        
+
+        circle_marker_5a945365d463436a9a700f43d20868dd.bindPopup(popup_a87087e595b70519f384ebbce8f1c9e7)
+        ;
+
+        
+    
+    
+            circle_marker_5a945365d463436a9a700f43d20868dd.bindTooltip(
+                `<div>
+                     Sawah Kontrak 2 — Genangan Tinggi (Cek Segera)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_47a62dfd5ad8abfff2416aa207038a12 = L.circleMarker(
+                [-6.386208, 107.821784],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#f77f00", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_fd338f50cbec32d9b59e5e995db611f5 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_d234147458088c24559d1aa4f88d6ddf = $(`<div id="html_d234147458088c24559d1aa4f88d6ddf" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Blok Utara Tengah (N1)</b><br>Status Peta: <b style='color:#f77f00'>Genangan Sedang (Pantau)</b><br>Perubahan Kebasahan (&Delta;MNDWI): 0.103<br>Catatan Lapangan: Aman</div></div>`)[0];
+                popup_fd338f50cbec32d9b59e5e995db611f5.setContent(html_d234147458088c24559d1aa4f88d6ddf);
+            
+        
+
+        circle_marker_47a62dfd5ad8abfff2416aa207038a12.bindPopup(popup_fd338f50cbec32d9b59e5e995db611f5)
+        ;
+
+        
+    
+    
+            circle_marker_47a62dfd5ad8abfff2416aa207038a12.bindTooltip(
+                `<div>
+                     Blok Utara Tengah (N1) — Genangan Sedang (Pantau)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_04e1079bec6d21affa51913b578f30a5 = L.circleMarker(
+                [-6.388822, 107.81889],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#6c757d", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_068c7b73351f4c9a9a888edaf0879dc9 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_1dee606a6d8afca77b7ab8c1a49cabd8 = $(`<div id="html_1dee606a6d8afca77b7ab8c1a49cabd8" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Blok Barat Laut (N2)</b><br>Status Peta: <b style='color:#6c757d'>Tertutup Awan</b><br>Perubahan Kebasahan (&Delta;MNDWI): n/a<br>Catatan Lapangan: Aman</div></div>`)[0];
+                popup_068c7b73351f4c9a9a888edaf0879dc9.setContent(html_1dee606a6d8afca77b7ab8c1a49cabd8);
+            
+        
+
+        circle_marker_04e1079bec6d21affa51913b578f30a5.bindPopup(popup_068c7b73351f4c9a9a888edaf0879dc9)
+        ;
+
+        
+    
+    
+            circle_marker_04e1079bec6d21affa51913b578f30a5.bindTooltip(
+                `<div>
+                     Blok Barat Laut (N2) — Tertutup Awan
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_d4297cfb1e7cab5b875055924962f1ef = L.circleMarker(
+                [-6.389116, 107.823502],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d90429", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_58f40a2de9521d299674c9ec9125117a = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_134d5b78bbeceacb28c154f730a4846e = $(`<div id="html_134d5b78bbeceacb28c154f730a4846e" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Blok Tengah Utara (N3)</b><br>Status Peta: <b style='color:#d90429'>Genangan Tinggi (Cek Segera)</b><br>Perubahan Kebasahan (&Delta;MNDWI): 0.384<br>Catatan Lapangan: Aman</div></div>`)[0];
+                popup_58f40a2de9521d299674c9ec9125117a.setContent(html_134d5b78bbeceacb28c154f730a4846e);
+            
+        
+
+        circle_marker_d4297cfb1e7cab5b875055924962f1ef.bindPopup(popup_58f40a2de9521d299674c9ec9125117a)
+        ;
+
+        
+    
+    
+            circle_marker_d4297cfb1e7cab5b875055924962f1ef.bindTooltip(
+                `<div>
+                     Blok Tengah Utara (N3) — Genangan Tinggi (Cek Segera)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_420988a39af1303cc0705de70245e183 = L.circleMarker(
+                [-6.391461, 107.818758],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b8a3e", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_f9c18ff20e0446296f99025956e2870b = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_af5d69f02de009837ef5c1b2a1c86327 = $(`<div id="html_af5d69f02de009837ef5c1b2a1c86327" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Blok Barat Tengah (N4)</b><br>Status Peta: <b style='color:#2b8a3e'>Aman / Tidak Tergenang</b><br>Perubahan Kebasahan (&Delta;MNDWI): -0.371<br>Catatan Lapangan: Aman</div></div>`)[0];
+                popup_f9c18ff20e0446296f99025956e2870b.setContent(html_af5d69f02de009837ef5c1b2a1c86327);
+            
+        
+
+        circle_marker_420988a39af1303cc0705de70245e183.bindPopup(popup_f9c18ff20e0446296f99025956e2870b)
+        ;
+
+        
+    
+    
+            circle_marker_420988a39af1303cc0705de70245e183.bindTooltip(
+                `<div>
+                     Blok Barat Tengah (N4) — Aman / Tidak Tergenang
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_2f3153bfd100aab35262a5525784c995 = L.circleMarker(
+                [-6.392173, 107.825203],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#6c757d", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_4379929f3572fa1c540f7d84ae993bfa = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_b388a1e6953907d8e7848cf096039fdd = $(`<div id="html_b388a1e6953907d8e7848cf096039fdd" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Blok Tengah Timur (N5)</b><br>Status Peta: <b style='color:#6c757d'>Tertutup Awan</b><br>Perubahan Kebasahan (&Delta;MNDWI): n/a<br>Catatan Lapangan: Aman</div></div>`)[0];
+                popup_4379929f3572fa1c540f7d84ae993bfa.setContent(html_b388a1e6953907d8e7848cf096039fdd);
+            
+        
+
+        circle_marker_2f3153bfd100aab35262a5525784c995.bindPopup(popup_4379929f3572fa1c540f7d84ae993bfa)
+        ;
+
+        
+    
+    
+            circle_marker_2f3153bfd100aab35262a5525784c995.bindTooltip(
+                `<div>
+                     Blok Tengah Timur (N5) — Tertutup Awan
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_d5bae402bb751ed8f6b111fae100effb = L.circleMarker(
+                [-6.393998, 107.826465],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d90429", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_a43165a5f8cce802115474ea6c7932ab = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_54382a51fb4a53b303ddab92588335e7 = $(`<div id="html_54382a51fb4a53b303ddab92588335e7" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Blok Tengah Tenggara (N6)</b><br>Status Peta: <b style='color:#d90429'>Genangan Tinggi (Cek Segera)</b><br>Perubahan Kebasahan (&Delta;MNDWI): 0.188<br>Catatan Lapangan: Aman</div></div>`)[0];
+                popup_a43165a5f8cce802115474ea6c7932ab.setContent(html_54382a51fb4a53b303ddab92588335e7);
+            
+        
+
+        circle_marker_d5bae402bb751ed8f6b111fae100effb.bindPopup(popup_a43165a5f8cce802115474ea6c7932ab)
+        ;
+
+        
+    
+    
+            circle_marker_d5bae402bb751ed8f6b111fae100effb.bindTooltip(
+                `<div>
+                     Blok Tengah Tenggara (N6) — Genangan Tinggi (Cek Segera)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_935c048bcfbe667788328187a8a4510a = L.circleMarker(
+                [-6.394336, 107.820046],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#f77f00", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_03167e14315ea6929dd307f1d6b0243f = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_4da7708291c18949266cf20a6d19d0ab = $(`<div id="html_4da7708291c18949266cf20a6d19d0ab" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Blok Barat Daya 1 (N7)</b><br>Status Peta: <b style='color:#f77f00'>Genangan Sedang (Pantau)</b><br>Perubahan Kebasahan (&Delta;MNDWI): 0.099<br>Catatan Lapangan: Aman</div></div>`)[0];
+                popup_03167e14315ea6929dd307f1d6b0243f.setContent(html_4da7708291c18949266cf20a6d19d0ab);
+            
+        
+
+        circle_marker_935c048bcfbe667788328187a8a4510a.bindPopup(popup_03167e14315ea6929dd307f1d6b0243f)
+        ;
+
+        
+    
+    
+            circle_marker_935c048bcfbe667788328187a8a4510a.bindTooltip(
+                `<div>
+                     Blok Barat Daya 1 (N7) — Genangan Sedang (Pantau)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ac2817a5f55612e85a09a7e89d4f80be = L.circleMarker(
+                [-6.395139, 107.822747],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b8a3e", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_914d8e14c6cdef99c17f961acde152a5 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_25fa4f684a32d37c5f933fb2270eb055 = $(`<div id="html_25fa4f684a32d37c5f933fb2270eb055" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Blok Barat Daya 2 (N8)</b><br>Status Peta: <b style='color:#2b8a3e'>Aman / Tidak Tergenang</b><br>Perubahan Kebasahan (&Delta;MNDWI): -0.041<br>Catatan Lapangan: Aman</div></div>`)[0];
+                popup_914d8e14c6cdef99c17f961acde152a5.setContent(html_25fa4f684a32d37c5f933fb2270eb055);
+            
+        
+
+        circle_marker_ac2817a5f55612e85a09a7e89d4f80be.bindPopup(popup_914d8e14c6cdef99c17f961acde152a5)
+        ;
+
+        
+    
+    
+            circle_marker_ac2817a5f55612e85a09a7e89d4f80be.bindTooltip(
+                `<div>
+                     Blok Barat Daya 2 (N8) — Aman / Tidak Tergenang
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_3ffe1936073b338ba49ba7b098253bd8 = L.circleMarker(
+                [-6.389043, 107.827984],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#f77f00", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_763d99a471d070aa50f9c333d6c48e69 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_bba00085012cc0d8333f96b6de318d2f = $(`<div id="html_bba00085012cc0d8333f96b6de318d2f" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Lekukan Kali Tengah (P1)</b><br>Status Peta: <b style='color:#f77f00'>Genangan Sedang (Pantau)</b><br>Perubahan Kebasahan (&Delta;MNDWI): 0.082<br>Catatan Lapangan: Tergenang</div></div>`)[0];
+                popup_763d99a471d070aa50f9c333d6c48e69.setContent(html_bba00085012cc0d8333f96b6de318d2f);
+            
+        
+
+        circle_marker_3ffe1936073b338ba49ba7b098253bd8.bindPopup(popup_763d99a471d070aa50f9c333d6c48e69)
+        ;
+
+        
+    
+    
+            circle_marker_3ffe1936073b338ba49ba7b098253bd8.bindTooltip(
+                `<div>
+                     Lekukan Kali Tengah (P1) — Genangan Sedang (Pantau)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_2937c33c71e76dcfd28c043921ca5278 = L.circleMarker(
+                [-6.397281, 107.827647],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d90429", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_aae057106017a0fc5abcc580147fd1a3 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_61866e4a70e3df3de4790e93d281a451 = $(`<div id="html_61866e4a70e3df3de4790e93d281a451" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Koridor Jalan Selatan (P2)</b><br>Status Peta: <b style='color:#d90429'>Genangan Tinggi (Cek Segera)</b><br>Perubahan Kebasahan (&Delta;MNDWI): 0.366<br>Catatan Lapangan: Tergenang</div></div>`)[0];
+                popup_aae057106017a0fc5abcc580147fd1a3.setContent(html_61866e4a70e3df3de4790e93d281a451);
+            
+        
+
+        circle_marker_2937c33c71e76dcfd28c043921ca5278.bindPopup(popup_aae057106017a0fc5abcc580147fd1a3)
+        ;
+
+        
+    
+    
+            circle_marker_2937c33c71e76dcfd28c043921ca5278.bindTooltip(
+                `<div>
+                     Koridor Jalan Selatan (P2) — Genangan Tinggi (Cek Segera)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_bdb8c86825c2874bb6546ce07f97b35c = L.circleMarker(
+                [-6.39656, 107.830355],
+                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2b8a3e", "fillOpacity": 0.95, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 1.2}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+        
+    
+        var popup_2445a8331a854c2d65454ef374a82547 = L.popup({
+  "maxWidth": 260,
+});
+
+        
+            
+                var html_4f5c76107beec084aab81010257a2af6 = $(`<div id="html_4f5c76107beec084aab81010257a2af6" style="width: 100.0%; height: 100.0%;"><div style='font-family:sans-serif;font-size:12px;min-width:190px'><b>Bantaran Kali Tenggara (P3)</b><br>Status Peta: <b style='color:#2b8a3e'>Aman / Tidak Tergenang</b><br>Perubahan Kebasahan (&Delta;MNDWI): -0.061<br>Catatan Lapangan: Tergenang</div></div>`)[0];
+                popup_2445a8331a854c2d65454ef374a82547.setContent(html_4f5c76107beec084aab81010257a2af6);
+            
+        
+
+        circle_marker_bdb8c86825c2874bb6546ce07f97b35c.bindPopup(popup_2445a8331a854c2d65454ef374a82547)
+        ;
+
+        
+    
+    
+            circle_marker_bdb8c86825c2874bb6546ce07f97b35c.bindTooltip(
+                `<div>
+                     Bantaran Kali Tenggara (P3) — Aman / Tidak Tergenang
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var layer_control_a7f213c7f28069a96f3342014eee93b5_layers = {
+                base_layers : {
+                    "Citra Satelit (Esri)" : tile_layer_57758253bd049ec915b1ce3616523963,
+                    "Peta Jalan (OSM)" : tile_layer_767e5c175b20defeef55aa7b7a845ca3,
+                },
+                overlays :  {
+                    "Sentinel-2 Kejadian (2025-02-22..2025-03-04)" : tile_layer_dbf241d3eb25f7d8345067b1ad13cbcb,
+                    "Genangan Sedang (Pantau)" : tile_layer_0384028c2ed77ecf89f2dd802be77479,
+                    "Genangan Tinggi (Prioritas Cek)" : tile_layer_f18a598e04ad3f143f93c6fdb845c978,
+                },
+            };
+            let layer_control_a7f213c7f28069a96f3342014eee93b5 = L.control.layers(
+                layer_control_a7f213c7f28069a96f3342014eee93b5_layers.base_layers,
+                layer_control_a7f213c7f28069a96f3342014eee93b5_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_2a315c48d10e6e6f71beeab6ec85334c);
+
+        
+</script>
+</html>
