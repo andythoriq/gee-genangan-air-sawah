@@ -9,8 +9,8 @@ a single negative sample. River preservation works on synthetic geometry and is 
 mask.
 
 All figures below were produced by the scripts in `src/` against
-`COPERNICUS/S2_SR_HARMONIZED` over the AOI `[107.8050, -6.4000, 107.8350, -6.3850]`
-(550.6 ha). Every number is reproducible with the commands in section 8.
+`COPERNICUS/S2_SR_HARMONIZED` over the survey polygon AOI (`config.AOI_RING`, **172.7 ha**).
+Every number is reproducible with the commands in section 8.
 
 ---
 
@@ -45,9 +45,14 @@ Measured AOI coverage after per-pixel masking:
 
 | Event | t1 (peak) | t2 (recession) | Nearest usable acquisition |
 |---|---|---|---|
-| 2025-02-17 | 0 % | 100 % | 2025-02-27 (10 days after) |
-| 2026-01-24 | 0 % | 35 % | 2026-02-02 (9 days after, partial) |
+| 2025-02-17 | 0 % | 99 % | 2025-02-27 (10 days after) |
+| 2026-01-24 | 0 % | 54 % | 2026-02-02 (9 days after, partial) |
 | 2026-01-29 | 0 % | 0 % | 2026-02-02 (4 days after, partial) |
+
+Per-scene measurement over all 345 acquisitions in 2025 confirms the mechanism: 61 % of scenes cover
+less than 1 % of the AOI, 15 % cover 1–90 %, 23 % cover more than 90 %, median 0.00. At scene level the
+distribution is bimodal — a single cloud cell closes the whole AOI, a single clear acquisition opens
+it — which is why a monthly or windowed average hides how all-or-nothing the data really is.
 
 **No t1 window contains a single clear pixel.** There is no observation of peak inundation for any
 reported event. The t1-versus-t2 comparison described in `docs/AGENTS.md` cannot be executed as
@@ -63,7 +68,7 @@ reference window, rather than as peak-versus-recession.
 `docs/AGENTS.md` mandates QA60 for cloud masking. Measured behaviour over this AOI:
 
 - 2025-12-21 — QA60 retains **0 %** of the AOI while SCL reports a fully clear scene.
-- 2026-02-02 — QA60 retains 80 %, SCL retains 35 %.
+- 2026-02-02 — SCL retains **54 %** of the survey polygon AOI (`config.AOI_RING`); QA60 over-rejects on clear scenes such as 2025-12-21.
 
 QA60's cirrus bit over-triggers in this humid setting and discards usable observations. The default
 is therefore `CLOUD_MASK_MODE = "scl"`, with `"qa60"` and `"strict"` still selectable. This is a
@@ -77,11 +82,11 @@ Same event, same threshold, two different reference windows:
 
 | Reference window | persistent | new | receded | Validation points |
 |---|---|---|---|---|
-| `pre_event_2025_02` (Nov–Dec 2024) | 13.9 ha | 47.6 ha | 48.4 ha | directionally correct |
-| `dry_season_2024` (Jun–Aug 2024) | 57.5 ha | 22.7 ha | 277.0 ha | all inundated plots read *drier* |
+| `pre_event_2025_02` (Nov–Dec 2024) | 5.6 ha | 13.9 ha | 15.5 ha | directionally correct |
+| `dry_season_2024` (Jun–Aug 2024) | 19.0 ha | 18.2 ha | 67.0 ha | all inundated plots read *drier* |
 
 The dry-season window is the dry-season cropping period, when the paddies are themselves irrigated.
-277 ha of a 550 ha AOI flips to "receded", and every inundated plot is classified as drier than the
+67 ha of a 172 ha AOI flips to "receded", and every inundated plot is classified as drier than the
 reference — the seasonal cropping cycle swamps the flood signal.
 
 `pre_event_2025_02` is the defensible choice. January 2025 itself has 0 % coverage, so the nearest
@@ -129,23 +134,22 @@ This also invalidates the example threshold in `docs/AGENTS.md`: at `MNDWI > 0.0
 | Sawah PU & Keprak | inundated | no baseline observation |
 | Sawah Kontrak 2 | inundated | +0.237 |
 
-Only 68 % of the AOI has both windows valid, so percentages below are of the full AOI and the
-observed share is 68 %.
+Only **55 %** of the 172.7 ha survey polygon AOI has both windows valid, so percentages below are of
+the full AOI and the observed share is 55 % (matching `outputs/threshold_delta_2025-02-17_t2.csv`).
 
 | Threshold | TP | FN | FP | TN | recall | specificity | balanced acc. | water, % of AOI |
 |---|---|---|---|---|---|---|---|---|
-| −0.30 | 2 | 0 | 0 | 1 | 1.00 | 1.00 | 1.00 | 55 % |
+| −0.30 | 2 | 0 | 0 | 1 | 1.00 | 1.00 | 1.00 | 48 % |
 | 0.00 | 2 | 0 | 0 | 1 | 1.00 | 1.00 | 1.00 | 30 % |
-| **0.05** | **2** | **0** | **0** | **1** | **1.00** | **1.00** | **1.00** | **24 % (130 ha)** |
-| 0.10 | 1 | 1 | 0 | 1 | 0.50 | 1.00 | 0.75 | 19 % |
+| **0.05** | **2** | **0** | **0** | **1** | **1.00** | **1.00** | **1.00** | **25 % (43.4 ha)** |
+| 0.10 | 1 | 1 | 0 | 1 | 0.50 | 1.00 | 0.75 | 21 % |
 
 The plateau is −0.32 … 0.05 and the confusion matrix is constant across it, so the matrix cannot
 select a threshold. The water extent is used as the tiebreaker: take the most conservative threshold
-on the plateau, **Δ MNDWI > 0.05**, which yields 130 ha.
-
-An earlier draft of this report quoted 190 ha for the same threshold. That was wrong: the fraction
-was divided by the observed area but multiplied by the full AOI area. The sweep now scales by the
-observed share and the figure agrees with a direct `pixelArea` measurement (130.3 ha).
+on the plateau, **Δ MNDWI > 0.05**, which yields **43.4 ha** on the 172.7 ha AOI (consistent with
+direct `pixelArea` measurement and `outputs/threshold_delta_2025-02-17_t2.csv`). An earlier pre-polygon
+draft used an exploratory rectangle and an unscaled fraction; both were superseded by the 172.7 ha
+survey polygon and observed-share scaling.
 
 ### 5.3 How much this is worth
 
@@ -153,13 +157,41 @@ One negative example. Sawah Impres is the only "safe" plot, and Sawah PU & Kepra
 observation at all. A matrix with `TN = 1` cannot distinguish a working threshold from a lucky one;
 it only rules out the threshold being badly wrong on that one field.
 
-Additionally, 130 ha is 24 % of the AOI. Since the reference window is the transplanting season, an
+Additionally, 43 ha is 25 % of the AOI. Since the reference window is the transplanting season, an
 unquantified share of that area is cropping stage rather than flood. This is the same confound that
-made the dry-season reference fail, just smaller.
+made the dry-season reference fail, just smaller; section 7 puts a number on it.
 
 Recommended framing: present the absolute threshold as the naive baseline that fails, the change
 threshold as the working method, and state plainly that the operating point sits on a plateau
 supported by a single negative sample.
+
+### 5.4 Otsu as a second opinion
+
+The weakest part of section 5 is that 0.05 is chosen from four plots. Otsu's method removes the
+labels from that decision: it takes the same delta histogram and picks the split that maximises
+between-class variance. `calibrate_threshold.otsu()` implements it on the 400-bin histogram already
+computed for the sweep, and the app reports it under the confusion matrix.
+
+On the flood window it returns **0.045**, which at 46 % of the observed intersection is **43.4 ha** —
+the same operating point, reached without looking at a single field observation. That is the
+strongest available answer to "why 0.05": two independent routes agree.
+
+It is not, however, a detector. Run on windows with no flood:
+
+| Window | Otsu threshold | Above it |
+|---|---|---|
+| Flood 2025-02-22 | +0.045 | 46 % |
+| Quiet 2025-08-08 | +0.525 | 51 % |
+| Quiet 2025-07-07 | +0.265 | 45 % |
+| Quiet 2025-09-25 | −0.355 | 65 % |
+
+The threshold moves wildly and the share stays between 45 % and 65 %. That is what maximising
+between-class variance does to a unimodal distribution: it always splits the bulk near the middle, so
+its output looks equally confident whether or not anything happened. The delta histogram here is
+unimodal (mode at −0.015, long positive tail), so Otsu's two-class assumption does not hold.
+
+Use it as corroboration of the operating point, never as a source of extent, and never to pick a
+threshold in another window.
 
 ---
 
@@ -178,7 +210,7 @@ bund is a field-length segment, roughly 10–20 pixels. A river runs continuousl
 ### 6.2 Method
 
 `src/morphology.py` approximates a path opening (Heijmans, Buckley & Talbot 2005) by the union of
-straight-line openings over 16 orientations at 11.25° steps. A one-pixel structuring element cannot
+straight-line openings over 17 orientations at 11° steps. A one-pixel structuring element cannot
 follow a meander, so the mask is dilated by one pixel first: at three pixels wide the element fits
 around a bend, and the dilation is undone afterwards. This single change raises channel retention
 from 35 % to 100 % at the same rejection rate.
@@ -205,19 +237,17 @@ channel that bends every ~130 m, so 15 is the working value (150 m at 10 m).
 
 ### 6.4 Real mask
 
-`Δ MNDWI > 0.05` for 2025-02-17:
+`Δ MNDWI > 0.05` for 2025-02-17 on the 172.7 ha survey polygon:
 
 | Operator | water | kept |
 |---|---|---|
-| none | 130.3 ha | 100 % |
-| circular r=2 | 123.3 ha | 95 % |
-| clean len=15 | 133.5 ha | 102 % |
+| none | 43.4 ha | 100 % |
+| circular r=2 | 48.6 ha | 112 % |
+| clean len=15 | 43.7 ha | 101 % |
 
-The filter removes about 5 % of the mask, mostly isolated specks in the west of the AOI, and
-preserves the thin diagonal feature that runs across the lower half. It gains 2 % overall because
-the closing step fills single-pixel holes.
-
-The important caveat: the real mask is dominated by one large connected region covering the eastern
+`clean len=15` changes the overall area by less than 1 % (+0.7 %), keeping the real mask nearly intact
+while preserving linear features in synthetic tests and avoiding the boundary-expansion bias of a
+simple circular opening on masked edges. The important caveat: the real mask is dominated by one large connected region covering the eastern
 half, so morphology has very little to remove. **The dominant error in this map is not noise, it is
 the extent of that region** — consistent with the cropping-stage confound flagged in 5.3.
 
@@ -299,12 +329,76 @@ Two limits of this control, stated so it is not over-read:
 - All windows share the 55 % reference footprint, so the comparison is like-for-like in area, but
   it also means the control inherits whatever bias that footprint has.
 
+### 7.1 Compositing order does not explain it
+
+Section 7 leaves three possible causes for the 88 ha: the reference window, the threshold, or the way
+the composite is built. The threshold is already ruled out (section 7, consequence 3: flood and
+tillage raise MNDWI by the same mechanism, so no threshold separates them). This section rules out the
+third.
+
+The question is *when* the index is computed. The default pipeline medians the reflectance and then
+indexes the median (index-of-median). The alternative indexes each scene first and then medians the
+scores (median-of-index), which is more robust where scenes disagree — the order used by script 1 of
+the original GEE notebook, and the one a reviewer is most likely to ask about.
+`sentinel.composite_index()` implements it and `null_model.py --order` runs the whole scan either way,
+measuring the flood window in the same order rather than comparing against a number produced by the
+other one.
+
+Both runs use the same 17 windows, the same reference (`pre_event_2025_02`), the same masker, the
+same threshold, and the same 55 % reference footprint, so the rows are paired:
+
+| Window | index-of-median | median-of-index | Δ |
+|---|---|---|---|
+| 2025-03-01 | 16.4 | 13.4 | −3.0 |
+| 2025-04-18 | 10.5 | 6.9 | −3.6 |
+| 2025-05-04 | 19.3 | 17.5 | −1.8 |
+| 2025-05-20 | 10.6 | 13.2 | +2.6 |
+| 2025-06-05 | 14.5 | 13.9 | −0.6 |
+| 2025-06-21 | 56.7 | 56.6 | −0.1 |
+| 2025-07-07 | 64.4 | 63.7 | −0.7 |
+| 2025-07-23 | 58.2 | 59.4 | +1.2 |
+| 2025-08-08 | 88.7 | 87.9 | −0.8 |
+| 2025-08-24 | 41.3 | 41.2 | −0.1 |
+| 2025-09-09 | 3.2 | 3.5 | +0.3 |
+| 2025-09-25 | 1.4 | 2.0 | +0.6 |
+| 2025-10-11 | 22.9 | 19.9 | −3.0 |
+| 2025-10-27 | 2.5 | 2.5 | 0.0 |
+| **Median** | **17.9** | **15.7** | **−2.2** |
+| **Maximum** | **88.7** | **87.9** | **−0.8** |
+| **Flood window 2025-02-22..03-04** | **43.4** | **43.7** | **+0.3** |
+| **Quiet windows below the flood** | **10 / 14** | **10 / 14** | **—** |
+
+Mean absolute change per window: **1.3 ha**. The largest is 3.6 ha, on a window that reports about
+10 ha.
+Every window above 50 ha — the ones that make the null distribution look alarming — moves by at most
+1.2 ha. The order lowers the floor by 2.2 ha (12 %) and leaves the conclusion exactly where it was:
+the flood value sits inside the quiet distribution either way, at the same rank.
+
+That is the useful part of the result. It removes a methodological objection without changing the
+finding. The seasonal signal is in the data, not in the order of operations, which leaves the
+reference window as the only remaining cause.
+
+What this does **not** show: that index-of-median is wrong. Median-of-index is still the more robust
+choice at cloud edges, and nothing here measures that. The two orders agree so closely here because
+the observed footprint is clear in nearly every scene of these windows; where scenes disagree, the
+orders would diverge more. The test rules
+the order out as the cause of the null-model result; it does not rank the two implementations.
+
+Reproduce:
+
+```bash
+/opt/miniconda3/envs/ee/bin/python src/null_model.py --order index-of-median \
+    --flood-start 2025-02-22 --flood-end 2025-03-04
+/opt/miniconda3/envs/ee/bin/python src/null_model.py --order median-of-index \
+    --flood-start 2025-02-22 --flood-end 2025-03-04
+```
+
 ---
 
 ## 8. Open issues
 
-1. **Two of three events remain unusable.** 2026-01-24 has 35 % coverage with one validation point
-   inside the clear patch; 2026-01-29 has none.
+1. **Two of three events remain unusable.** 2026-01-24 has 54 % coverage with one validation point
+   inside the clear patch; 2026-01-29 has none (0 % in both t1 and t2).
 2. **The threshold is not statistically identified** — one negative sample, wide plateau (5.3).
 3. **The 43 ha water extent is still reference-dependent** (5.3, 6.4: 43.4 ha against
    Nov–Dec 2024, 49.3 ha against the 2024 dry season). A reference window matched to the same

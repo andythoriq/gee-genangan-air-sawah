@@ -6,6 +6,9 @@ data/
 
 # Dokumen referensi besar
 docs/paper-references/*.pdf
+docs/paper-references-2/*.pdf
+docs/dari-dosen/*.pdf
+docs/paper-references-2/*.pdf
 
 # Python & Notebook caches
 __pycache__/
@@ -16,3 +19,5 @@ __pycache__/
 .env
 
 .DS_Store
+
+docs/dari-dosen

@@ -41,13 +41,25 @@ TOOLTIPS = {
     ),
     "titik": (
         "Nilai indeks di setiap sawah validasi. Kolom Prediksi membandingkan nilai itu "
-        "dengan ambang yang sedang dipakai, jadi isinya sama dengan sel-sel confusion "
-        "matrix di tab Kalibrasi."
+        "dengan ambang yang sedang dipakai, dan kolom Sel menyebut kotak confusion "
+        "matrix yang diisi titik itu. Ground truth diambil per event dari "
+        "src/config.py: satu sawah bisa tergenang di Februari 2025 tapi aman di "
+        "Januari 2026, jadi labelnya tidak boleh sama untuk semua event. Titik yang "
+        "tidak diamati pada event terpilih tampil 'belum ada' dan tidak masuk matrix."
     ),
     "peta": (
         "Ikon di kanan atas peta dipakai untuk berpindah antara basemap jalan dan citra "
         "satelit Esri, serta menyalakan/mematikan layer hasil analisis. Titik kuning "
-        "adalah sawah validasi; Sawah Impres berada di luar poligon AOI."
+        "adalah sawah validasi; Sawah Impres berada di luar poligon AOI. Toggle "
+        "Bandingkan dengan citra mentah menampilkan citra mentah dan hasil olahan "
+        "berdampingan."
+    ),
+    "banding": (
+        "Menampilkan citra mentah dan hasil olahan berdampingan. Citra mentah adalah "
+        "median tanpa masker, jadi awan tetap ada dan tampak putih; layer merah "
+        "menandai piksel yang dibuang masker. Perhatikan bahwa piksel berawan bukan "
+        "piksel kering - nilainya tidak dihitung sama sekali, jadi sawah yang tertutup "
+        "awan tidak bisa disebut aman maupun tergenang."
     ),
     "kalibrasi": (
         "Confusion matrix membandingkan prediksi dengan kenyataan lapangan: TP tergenang "
@@ -82,6 +94,12 @@ TOOLTIPS = {
         "Menyimpan parameter, nilai titik validasi, sapuan ambang dan ringkasan markdown "
         "ke outputs/runs/. Isi outputs/ sepenuhnya bisa dibuat ulang, kecuali folder runs "
         "yang menyimpan catatan analisis Anda."
+    ),
+    "kelola": (
+        "Mode pelabelan buta (blind) untuk menambah atau memperbarui titik validasi "
+        "di src/validation_points.json. Sengaja tidak menampilkan nilai MNDWI, delta, "
+        "atau mask air agar bebas label leakage. Anda hanya mengisi ground truth "
+        "(safe/inundated); nilai TP/TN/FP/FN dihitung otomatis oleh sistem saat Hitung."
     ),
 }
 
@@ -121,8 +139,46 @@ def raw_preview(start, end):
     return tile_url(image, vis)
 
 
+@st.cache_data(ttl=3600, show_spinner="Menyiapkan layer awan...")
+def cloud_preview(start, end):
+    """How often each pixel is clouded across the window, as a red overlay.
+
+    Fraction of scenes whose cloud mask rejects the pixel. The raw composite
+    is a median over unmasked reflectance, so a pixel that is cloudy in two of
+    five scenes still contributes haze to it; this layer shows where.
+
+    Deliberately not "pixels the composite threw away": over a window with
+    100% coverage that set is empty, which would draw nothing exactly when the
+    image is haziest.
+    """
+    scenes = sentinel.collection(start, end)
+
+    def cloudy(image):
+        # The mask is multiband; every band shares it, so one band is enough.
+        return sentinel.mask_clouds(image).mask().Not().select(0).rename("cloud")
+
+    share = scenes.map(cloudy).mean().clip(sentinel.aoi())
+    return tile_url(share.updateMask(share.gt(0)),
+                    {"min": 0, "max": 1,
+                     "palette": ["ffe066", "ff922b", "c92a2a"]})
+
+
+@st.cache_data(ttl=3600, show_spinner="Menyiapkan peta cakupan bebas awan...")
+def observable_preview(event_start, event_end, base_start, base_end, mask_mode):
+    """Blind binary footprint of cloud-free pixels (no MNDWI/delta values)."""
+    geom = sentinel.aoi()
+    event_comp = sentinel.composite(event_start, event_end, mode=mask_mode,
+                                    geom=geom, clip=True)
+    valid = event_comp.select(0).mask()
+    if base_start and base_end:
+        base_comp = sentinel.composite(base_start, base_end, mode=mask_mode,
+                                       geom=geom, clip=True)
+        valid = valid.And(base_comp.select(0).mask())
+    return tile_url(valid.selfMask(), {"palette": ["2b8a3e"]})
+
+
 def compute(event_start, event_end, base_start, base_end, mode, mask_mode,
-            threshold, clean_length, run_label):
+            threshold, clean_length, run_label, event=None):
     import ee
 
     geom = sentinel.aoi()
@@ -148,9 +204,17 @@ def compute(event_start, event_end, base_start, base_end, mode, mask_mode,
     event_coverage = sentinel.coverage(event_composite).getInfo() or 0.0
     base_coverage = (sentinel.coverage(base_composite).getInfo() or 0.0
                      if base_composite is not None else None)
-    points = cal.sample_points(layer)
+    # event=None for a free date range: there is no named event, so each point
+    # falls back to its default label.
+    points = cal.sample_points(layer, event)
     hist = cal.histogram(layer, mode, geom)
     total_ha = area_ha()
+
+    # Label-free second opinion on where the distribution splits. Reported for
+    # comparison only; the analysis keeps using the calibrated threshold.
+    otsu_threshold = cal.otsu(hist)
+    otsu_share = (cal.water_fraction(hist, otsu_threshold) * observed
+                  if otsu_threshold is not None else None)
 
     # Recorded per point so the table can show that Sawah Impres sits outside
     # the polygon even though it is still sampled.
@@ -192,12 +256,20 @@ def compute(event_start, event_end, base_start, base_end, mode, mask_mode,
         "dimensions": 512, "format": "png"})
 
     return {
-        "label": run_label, "layer_label": layer_label,
+        "label": run_label, "layer_label": layer_label, "event": event,
         "mode": mode, "mask_mode": mask_mode, "threshold": threshold,
         "clean_length": clean_length,
         "observed": observed, "total_ha": total_ha,
         "event_coverage": event_coverage, "base_coverage": base_coverage,
         "points": points, "sweep": sweep,
+        "otsu": None if otsu_threshold is None else {
+            "threshold": otsu_threshold,
+            "water_pct": 100 * otsu_share,
+            "water_ha": otsu_share * total_ha,
+            # Share of the observed intersection, which is what Otsu actually
+            # splits. The AOI figure is smaller because clouds are excluded.
+            "observed_pct": 100 * otsu_share / observed if observed else None,
+        },
         "raw_ha": area_ha(water),
         "clean_ha": area_ha(cleaned) if cleaned is not None else None,
         "layers": layers, "thumb_url": thumb,
@@ -216,6 +288,7 @@ def sidebar():
                                "membebaskan rentang, tapi tidak ada penanda event.")
 
         valid = True
+        event = None
         if source == "Preset":
             event = st.selectbox("Event banjir", sorted(config.EVENTS), index=0)
             window = st.radio("Jendela", ["t2", "t1"], horizontal=True,
@@ -293,7 +366,7 @@ def sidebar():
                 base_start=base_start, base_end=base_end, mode=mode,
                 mask_mode=mask_mode, threshold=threshold,
                 clean_length=clean_length if use_morph else 0,
-                run_label=run_label), run
+                run_label=run_label, event=event), run
 
 
 def render_points(result):
@@ -301,20 +374,30 @@ def render_points(result):
     rows = []
     for point in result["points"]:
         value = point["value"]
+        which = cal.cell(point, result["threshold"])
         if value is None:
             predicted = "tidak ada data"
+        elif which is None:
+            predicted = "tanpa label"
         elif value > result["threshold"]:
             predicted = "air"
         else:
             predicted = "kering"
+        meta = config.VALIDATION_POINTS.get(point["name"], {})
         rows.append({
             "Titik": point["name"],
-            "Harapan": point["expected"],
+            "Ground truth": point["expected"] or "belum ada",
             result["layer_label"]: None if value is None else round(value, 3),
             "Prediksi": predicted,
+            "Sel": which or "-",
             "Di AOI": "ya" if point.get("inside_aoi") else "tidak",
+            "Observed on": meta.get("observed_on") or "-",
+            "Source": meta.get("source") or "-",
         })
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    st.caption("Sel = kotak confusion matrix yang diisi titik ini pada ambang %.2f. "
+               "Titik berlabel 'belum ada' tetap diukur tapi tidak masuk matrix."
+               % result["threshold"])
 
 def render_status(result):
     columns = st.columns(4)
@@ -368,12 +451,13 @@ def render_status(result):
     return result["observed"] >= 0.05
 
 
-def render_map(result, ok):
-    st.subheader("Peta", help=TOOLTIPS["peta"])
+def build_map(result, ok, mode="processed"):
+    """Folium map for one view: "processed" or "raw"."""
     lats = [p[1] for p in config.AOI_RING]
     lons = [p[0] for p in config.AOI_RING]
     fmap = folium.Map(location=[(min(lats) + max(lats)) / 2, (min(lons) + max(lons)) / 2],
                       zoom_start=15, tiles=None, control_scale=True)
+
     def osm():
         return folium.TileLayer("OpenStreetMap", name="Jalan (OSM)")
 
@@ -384,12 +468,27 @@ def render_map(result, ok):
             attr="Esri, Maxar, Earthstar Geographics",
             name="Satelit (Esri)", overlay=False, control=True)
 
-    # Folium shows the first base layer added. When the window has no usable
-    # pixels the satellite basemap is the only thing that can orient the
-    # reader, so it goes first.
-    for make in ([esri, osm] if not ok else [osm, esri]):
+    # Folium shows the first base layer added. Satellite goes first whenever
+    # the map is about what the sensor saw, or when the analysed layers are
+    # blank and only the basemap can orient the reader.
+    for make in ([esri, osm] if (mode == "raw" or not ok) else [osm, esri]):
         make().add_to(fmap)
-    if ok:
+
+    if mode == "raw":
+        try:
+            folium.raster_layers.TileLayer(
+                tiles=raw_preview(result["event_start"], result["event_end"]),
+                attr="Google Earth Engine", name="Sentinel-2 mentah",
+                overlay=True, control=True, show=True).add_to(fmap)
+            folium.raster_layers.TileLayer(
+                tiles=cloud_preview(result["event_start"], result["event_end"]),
+                attr="Google Earth Engine", name="Awan (frekuensi)",
+                overlay=True, control=True, show=True, opacity=0.65).add_to(fmap)
+        except Exception:
+            # The AOI and the points are the point of this view; a failed
+            # preview must not take them down with it.
+            pass
+    elif ok:
         for name, url in result["layers"].items():
             folium.raster_layers.TileLayer(tiles=url, attr="Google Earth Engine",
                                            name=name, overlay=True,
@@ -401,21 +500,45 @@ def render_map(result, ok):
         try:
             preview = raw_preview(result["event_start"], result["event_end"])
         except Exception:
-            # The basemap, AOI and points are the point of this branch; a
-            # failed preview must not take them down with it.
             preview = None
         if preview:
             folium.raster_layers.TileLayer(
                 tiles=preview, attr="Google Earth Engine",
                 name="Citra mentah (tanpa masker)",
                 overlay=True, control=True, show=False).add_to(fmap)
+
     folium.Polygon([(p[1], p[0]) for p in config.AOI_RING],
                    color="red", weight=2, fill=False, name="AOI").add_to(fmap)
     for name, spec in config.VALIDATION_POINTS.items():
         folium.CircleMarker([spec["lonlat"][1], spec["lonlat"][0]], radius=5,
                             color="yellow", fill=True, tooltip=name).add_to(fmap)
     folium.LayerControl().add_to(fmap)
-    st_folium(fmap, height=560, use_container_width=True)
+    return fmap
+
+
+def render_map(result, ok):
+    st.subheader("Peta", help=TOOLTIPS["peta"])
+    compare = st.toggle("Bandingkan dengan citra mentah", value=not ok,
+                        help=TOOLTIPS["banding"])
+
+    if compare:
+        left, right = st.columns(2)
+        with left:
+            st.caption("**Citra mentah** — median tanpa masker, awan masih ada.")
+            st_folium(build_map(result, ok, "raw"), height=470,
+                      use_container_width=True, key="peta_mentah")
+        with right:
+            st.caption("**Hasil olahan** — setelah masker awan, %s."
+                       % result["layer_label"])
+            st_folium(build_map(result, ok, "processed"), height=470,
+                      use_container_width=True, key="peta_olahan")
+        st.caption("Merah = seberapa sering piksel itu tertutup awan di jendela ini; "
+                   "makin pekat, makin sering. Piksel yang masih berawan di median "
+                   "bukan berarti sawahnya kering.")
+    else:
+        st_folium(build_map(result, ok, "processed"), height=560,
+                  use_container_width=True, key="peta")
+
     st.caption("Titik kuning = validasi lapangan. Sawah Impres berada di luar poligon AOI.")
     if not ok:
         st.warning(
@@ -457,6 +580,25 @@ def render_calibration(result):
             "Ambang di dalam plateau bersifat sembarang. Dengan satu titik kontrol, "
             "matrix ini tidak membuktikan ambangnya benar, hanya membuktikan ambangnya "
             "tidak salah pada satu sawah. Jangan memilih ambang dari tabel ini saja.")
+
+    otsu = result.get("otsu")
+    if otsu:
+        gap = abs(otsu["threshold"] - result["threshold"])
+        if gap <= 0.02:
+            verdict = ("Otsu tidak memakai titik lapangan sama sekali, dan hasilnya "
+                       "berdekatan dengan %.2f - jadi pilihan ambang tidak "
+                       "bergantung pada satu metode." % result["threshold"])
+        else:
+            verdict = ("Selisihnya %.2f dari ambang yang dipakai, jadi keduanya "
+                       "tidak saling mendukung dan selisih itu perlu dijelaskan, "
+                       "bukan diabaikan." % gap)
+        st.caption(
+            "Pembanding Otsu pada histogram yang sama: ambang **%.3f**, air %.1f ha "
+            "(%.0f%% AOI, %.0f%% dari irisan teramati). %s Angka ini tidak dipakai "
+            "untuk analisis: pada jendela tanpa banjir Otsu tetap membagi 45-65%% "
+            "area teramati sebagai air."
+            % (otsu["threshold"], otsu["water_ha"], otsu["water_pct"],
+               otsu["observed_pct"], verdict))
 
     st.subheader("Sapuan ambang", help=TOOLTIPS["kalibrasi"])
     show = scored.copy()
@@ -652,6 +794,331 @@ def render_save(result):
         st.text(os.path.basename(folder))
 
 
+def build_blind_map(selected_lonlat=None, observable_url=None):
+    """Blind Folium map for validation-point entry (never shows MNDWI/water)."""
+    lats = [p[1] for p in config.AOI_RING]
+    lons = [p[0] for p in config.AOI_RING]
+    fmap = folium.Map(
+        location=[(min(lats) + max(lats)) / 2, (min(lons) + max(lons)) / 2],
+        zoom_start=15, tiles=None, control_scale=True,
+    )
+    folium.TileLayer(
+        tiles=("https://server.arcgisonline.com/ArcGIS/rest/services/"
+               "World_Imagery/MapServer/tile/{z}/{y}/{x}"),
+        attr="Esri, Maxar, Earthstar Geographics",
+        name="Satelit (Esri)", overlay=False, control=True,
+    ).add_to(fmap)
+    folium.TileLayer("OpenStreetMap", name="Jalan (OSM)").add_to(fmap)
+
+    if observable_url:
+        folium.raster_layers.TileLayer(
+            tiles=observable_url, attr="Google Earth Engine",
+            name="Area bebas awan (tanpa nilai MNDWI)",
+            overlay=True, control=True, show=True, opacity=0.25,
+        ).add_to(fmap)
+
+    folium.Polygon([(p[1], p[0]) for p in config.AOI_RING],
+                   color="red", weight=2, fill=False, name="AOI").add_to(fmap)
+
+    for name, spec in config.VALIDATION_POINTS.items():
+        lon, lat = spec["lonlat"]
+        expected = spec.get("expected", "?")
+        color = "#1971c2" if expected == "inundated" else "#2b8a3e"
+        outside_tag = "" if config.point_in_aoi([lon, lat]) else " [di luar AOI]"
+        src = spec.get("source") or "-"
+        folium.CircleMarker(
+            [lat, lon], radius=6, color=color, fill=True, fill_opacity=0.85,
+            tooltip="%s (%s · %s)%s" % (name, expected, src, outside_tag),
+        ).add_to(fmap)
+
+    if selected_lonlat is not None:
+        folium.CircleMarker(
+            [selected_lonlat[1], selected_lonlat[0]], radius=7,
+            color="#e67700", fill=True, fill_opacity=0.9,
+            tooltip="Calon titik baru",
+        ).add_to(fmap)
+
+    folium.LayerControl().add_to(fmap)
+    return fmap
+
+
+def _collect_event_overrides(key_prefix, current_events=None):
+    """Render per-event ground-truth override selectors and return a dict."""
+    current_events = current_events or {}
+    choices = ["(pakai default)", "safe", "inundated", "tidak diamati (None)"]
+    overrides = {}
+    for ev in sorted(config.EVENTS):
+        if ev in current_events:
+            cur = current_events[ev]
+            default_idx = choices.index("tidak diamati (None)" if cur is None else cur)
+        else:
+            default_idx = 0
+        picked = st.selectbox("Event %s" % ev, choices, index=default_idx,
+                              key="%s_%s" % (key_prefix, ev))
+        if picked == "safe":
+            overrides[ev] = "safe"
+        elif picked == "inundated":
+            overrides[ev] = "inundated"
+        elif picked == "tidak diamati (None)":
+            overrides[ev] = None
+    return overrides
+
+
+def render_manage_points(params):
+    st.subheader("Kelola titik validasi (mode blind)", help=TOOLTIPS["kelola"])
+    st.info(
+        "**Mode buta (anti label leakage):** peta ini tidak menampilkan MNDWI, "
+        "delta MNDWI, maupun mask air. Anda hanya mengisi **ground truth** "
+        "(`safe` atau `inundated`); **TP / TN / FP / FN** dihitung otomatis oleh "
+        "sistem saat Anda menekan **Hitung**. Basemap satelit Esri bukan foto pada "
+        "tanggal banjir Februari 2025, jadi tetap dasarkan label pada wawancara warga "
+        "lokal, survei lapangan, atau citra ber-tanggal jelas."
+    )
+
+    if st.session_state.pop("_clear_confirm_del", False):
+        st.session_state["confirm_del_point"] = False
+
+    flash = st.session_state.pop("points_flash", None)
+    if flash:
+        st.success(flash)
+
+    summary = config.validation_summary()
+    cols = st.columns(3)
+    cols[0].metric("Positif dalam AOI", "%d / 3" % summary["positive_in_aoi"])
+    cols[1].metric("Negatif dalam AOI", "%d / 10" % summary["negative_in_aoi"])
+    cols[2].metric("Total titik tersimpan", "%d" % summary["total"])
+
+    notes = []
+    if summary["outside_aoi"]:
+        notes.append("Di luar AOI: %s" % ", ".join(summary["outside_aoi"]))
+    if summary["missing_metadata"]:
+        notes.append("Belum punya observed_on/source: %s"
+                     % ", ".join(summary["missing_metadata"]))
+    if notes:
+        st.caption(" · ".join(notes))
+
+    show_obs = st.checkbox(
+        "Tampilkan area bebas awan (blind, tanpa nilai MNDWI)",
+        value=False, key="blind_show_cov",
+        help="Menampilkan area hijau tempat kedua jendela punya piksel bebas awan, "
+             "agar titik wawancara tidak jatuh di piksel n/a.",
+    )
+    obs_url = None
+    if show_obs:
+        try:
+            obs_url = observable_preview(
+                params["event_start"], params["event_end"],
+                params["base_start"] if params["mode"] == "delta" else None,
+                params["base_end"] if params["mode"] == "delta" else None,
+                params["mask_mode"],
+            )
+        except Exception as error:
+            st.warning("Layer area bebas awan tidak tersedia untuk rentang ini: %s"
+                       % error)
+
+    lats = [p[1] for p in config.AOI_RING]
+    lons = [p[0] for p in config.AOI_RING]
+    if "draft_lon" not in st.session_state:
+        st.session_state["draft_lon"] = round((min(lons) + max(lons)) / 2, 6)
+    if "draft_lat" not in st.session_state:
+        st.session_state["draft_lat"] = round((min(lats) + max(lats)) / 2, 6)
+
+    draft_coord = [st.session_state["draft_lon"], st.session_state["draft_lat"]]
+    map_state = st_folium(
+        build_blind_map(draft_coord, obs_url),
+        height=460, use_container_width=True,
+        key="peta_kelola_blind", returned_objects=["last_clicked"],
+    )
+    clicked = (map_state or {}).get("last_clicked")
+    if clicked:
+        click_pair = (round(clicked["lng"], 6), round(clicked["lat"], 6))
+        if click_pair != st.session_state.get("_last_blind_click"):
+            st.session_state["_last_blind_click"] = click_pair
+            st.session_state["draft_lon"] = click_pair[0]
+            st.session_state["draft_lat"] = click_pair[1]
+            st.rerun()
+
+    st.caption("Klik pada peta di atas untuk mengisi koordinat calon titik. "
+               "Biru = inundated, Hijau = safe, Oranye = calon titik baru.")
+
+    draft_coord = [st.session_state["draft_lon"], st.session_state["draft_lat"]]
+    inside = config.point_in_aoi(draft_coord)
+    near_name, near_dist = config.nearest_point(draft_coord)
+    status_parts = [
+        "Posisi calon titik: **di dalam AOI**" if inside
+        else "Posisi calon titik: **di luar AOI** (titik baru wajib di dalam AOI)"
+    ]
+    if near_name is not None:
+        status_parts.append("Jarak terdekat: **%.0f m** ke %s (minimal %.0f m)"
+                            % (near_dist, near_name, config.MIN_POINT_SPACING_M))
+    st.caption(" · ".join(status_parts))
+
+    with st.form("add_validation_point_form"):
+        st.markdown("**Tambah titik validasi baru**")
+        new_name = st.text_input("Nama petak", placeholder="mis. Sawah Blok Timur 1")
+        c1, c2 = st.columns(2)
+        with c1:
+            lon_in = st.number_input("Longitude", key="draft_lon",
+                                     format="%.6f", step=0.0001)
+        with c2:
+            lat_in = st.number_input("Latitude", key="draft_lat",
+                                     format="%.6f", step=0.0001)
+        new_expected = st.radio(
+            "Ground truth lapangan", ["safe", "inundated"], horizontal=True,
+            format_func=lambda v: (
+                "safe (aman / tidak tergenang)" if v == "safe"
+                else "inundated (tergenang)"
+            ),
+        )
+        c3, c4 = st.columns(2)
+        with c3:
+            new_observed = st.date_input("Tanggal kondisi diamati (observed_on)",
+                                         value=dt.date(2025, 2, 27))
+        with c4:
+            src_preset = st.selectbox(
+                "Sumber informasi (source)",
+                ["wawancara warga lokal", "survei lapangan langsung",
+                 "interpretasi citra resolusi tinggi", "Lainnya"],
+            )
+        src_detail = st.text_input(
+            "Detail sumber (opsional, wajib jika pilih Lainnya)",
+            placeholder="mis. wawancara Pak Budi / citra Planet 2025-02-27",
+        )
+        with st.expander("Override label per event (opsional)", expanded=False):
+            new_events = _collect_event_overrides("add_ev")
+        submitted = st.form_submit_button("Simpan titik baru", type="primary")
+
+    if submitted:
+        if src_preset == "Lainnya":
+            source_str = src_detail.strip()
+        elif src_detail.strip():
+            source_str = "%s: %s" % (src_preset, src_detail.strip())
+        else:
+            source_str = src_preset
+
+        clean_name = new_name.strip()
+        spec = {
+            "lonlat": [round(float(lon_in), 6), round(float(lat_in), 6)],
+            "expected": new_expected,
+            "observed_on": new_observed.isoformat(),
+            "source": source_str,
+            "events": new_events,
+        }
+        errors = config.validate_point(
+            clean_name, spec, require_inside_aoi=True, require_metadata=True
+        )
+        if errors:
+            for err in errors:
+                st.error(err)
+        else:
+            updated = dict(config.VALIDATION_POINTS)
+            updated[clean_name] = spec
+            config.save_validation_points(updated)
+            st.session_state["points_dirty"] = True
+            st.session_state["points_flash"] = (
+                "Titik '%s' (%s) tersimpan ke src/validation_points.json."
+                % (clean_name, new_expected)
+            )
+            st.rerun()
+
+    st.divider()
+    st.markdown("**Daftar titik validasi tersimpan**")
+    table_rows = []
+    for name, spec in config.VALIDATION_POINTS.items():
+        evs = spec.get("events") or {}
+        ev_text = ", ".join(
+            "%s=%s" % (k, "None" if v is None else v) for k, v in evs.items()
+        )
+        table_rows.append({
+            "Titik": name,
+            "Ground truth": spec.get("expected"),
+            "Di AOI": "ya" if config.point_in_aoi(spec["lonlat"]) else "tidak",
+            "Observed on": spec.get("observed_on") or "-",
+            "Source": spec.get("source") or "-",
+            "Override event": ev_text or "-",
+        })
+    st.dataframe(pd.DataFrame(table_rows), hide_index=True, width="stretch")
+
+    if config.VALIDATION_POINTS:
+        with st.expander("Ubah metadata / label atau hapus titik", expanded=False):
+            target = st.selectbox(
+                "Pilih titik", list(config.VALIDATION_POINTS.keys()),
+                key="edit_point_select",
+            )
+            cur = config.VALIDATION_POINTS[target]
+            cur_date = dt.date(2025, 2, 27)
+            if cur.get("observed_on"):
+                try:
+                    cur_date = dt.date.fromisoformat(cur["observed_on"])
+                except ValueError:
+                    pass
+            with st.form("edit_validation_point_form"):
+                edit_expected = st.radio(
+                    "Ground truth", ["safe", "inundated"],
+                    index=0 if cur.get("expected") == "safe" else 1,
+                    horizontal=True, key="edit_expected_%s" % target,
+                )
+                ec1, ec2 = st.columns(2)
+                with ec1:
+                    edit_observed = st.date_input(
+                        "Observed on", value=cur_date,
+                        key="edit_obs_%s" % target,
+                    )
+                with ec2:
+                    edit_source = st.text_input(
+                        "Source", value=cur.get("source") or "",
+                        key="edit_src_%s" % target,
+                    )
+                edit_events = _collect_event_overrides(
+                    "edit_ev_%s" % target, cur.get("events")
+                )
+                save_edit = st.form_submit_button("Perbarui titik")
+
+            if save_edit:
+                new_spec = {
+                    "lonlat": list(cur["lonlat"]),
+                    "expected": edit_expected,
+                    "observed_on": edit_observed.isoformat(),
+                    "source": edit_source.strip(),
+                    "events": edit_events,
+                }
+                errors = config.validate_point(
+                    target, new_spec, exclude_name=target,
+                    require_inside_aoi=config.point_in_aoi(cur["lonlat"]),
+                    require_metadata=True,
+                )
+                if errors:
+                    for err in errors:
+                        st.error(err)
+                else:
+                    updated = dict(config.VALIDATION_POINTS)
+                    updated[target] = new_spec
+                    config.save_validation_points(updated)
+                    st.session_state["points_dirty"] = True
+                    st.session_state["points_flash"] = (
+                        "Titik '%s' diperbarui di src/validation_points.json." % target
+                    )
+                    st.rerun()
+
+            confirm_del = st.checkbox(
+                "Konfirmasi hapus titik '%s'" % target, key="confirm_del_point"
+            )
+            if st.button("Hapus titik terpilih", disabled=not confirm_del,
+                         key="delete_point_btn"):
+                if len(config.VALIDATION_POINTS) <= 1:
+                    st.error("Minimal satu titik validasi harus dipertahankan.")
+                else:
+                    updated = dict(config.VALIDATION_POINTS)
+                    updated.pop(target)
+                    config.save_validation_points(updated)
+                    st.session_state["points_dirty"] = True
+                    st.session_state["_clear_confirm_del"] = True
+                    st.session_state["points_flash"] = (
+                        "Titik '%s' dihapus dari src/validation_points.json." % target
+                    )
+                    st.rerun()
+
+
 def main():
     boot()
     params, run = sidebar()
@@ -660,6 +1127,7 @@ def main():
         with st.spinner("Menghitung di Earth Engine..."):
             try:
                 st.session_state["result"] = compute(**params)
+                st.session_state["points_dirty"] = False
             except Exception as error:
                 st.error("Perhitungan gagal: %s" % error)
                 return
@@ -668,17 +1136,29 @@ def main():
 
     result = st.session_state.get("result")
     if result is None:
-        st.info("Atur konfigurasi di panel kiri, lalu tekan **Hitung**.")
-        st.markdown(
-            "Parameter yang sengaja **tidak** bisa diubah dari sini: AOI, koleksi "
-            "citra, dan pemetaan band. Mengubahnya akan membatalkan validasi lapangan "
-            "yang sudah dikumpulkan, jadi perubahan itu harus lewat src/config.py dan "
-            "ditinjau ulang.")
+        tabs = st.tabs(["Mulai", "Kelola titik (blind)"])
+        with tabs[0]:
+            st.info("Atur konfigurasi di panel kiri, lalu tekan **Hitung**.")
+            st.markdown(
+                "Parameter yang sengaja **tidak** bisa diubah dari sini: AOI, koleksi "
+                "citra, dan pemetaan band. Mengubahnya akan membatalkan validasi lapangan "
+                "yang sudah dikumpulkan, jadi perubahan itu harus lewat src/config.py dan "
+                "ditinjau ulang. Titik validasi lapangan dapat ditambah/dikelola secara "
+                "**blind** di tab **Kelola titik (blind)** sebelum menekan Hitung."
+            )
+        with tabs[1]:
+            render_manage_points(params)
         return
+
+    if st.session_state.get("points_dirty"):
+        st.warning(
+            "Daftar titik validasi baru saja diubah. Tekan **Hitung** di panel kiri "
+            "untuk memperbarui tabel titik, TP/TN/FP/FN, confusion matrix, dan sapuan ambang."
+        )
 
     ok = render_status(result)
     tabs = st.tabs(["Titik validasi", "Peta", "Kalibrasi ambang",
-                    "Morfologi", "Cakupan", "Simpan"])
+                    "Morfologi", "Cakupan", "Simpan", "Kelola titik (blind)"])
     with tabs[0]:
         render_points(result)
     with tabs[1]:
@@ -698,6 +1178,8 @@ def main():
         render_coverage()
     with tabs[5]:
         render_save(result)
+    with tabs[6]:
+        render_manage_points(params)
 
 
 main()

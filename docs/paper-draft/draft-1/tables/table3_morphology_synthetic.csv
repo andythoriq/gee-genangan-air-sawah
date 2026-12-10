@@ -1,0 +1,8 @@
+operator,river_pct,bunds_pct,blobs_pct,body_pct,all_px_pct
+circular r=1,0.0,0.0,75.0,99.0,80.3
+circular r=2,0.0,0.0,0.0,97.0,68.3
+small objects >=12px,100.0,0.0,100.0,100.0,94.5
+path len=9,50.9,0.0,0.0,100.0,75.5
+path len=15,35.1,0.0,0.0,100.0,73.9
+preserve len=15,100.0,0.0,0.0,100.0,80.5
+clean len=15,100.0,0.0,0.0,100.0,80.5
