@@ -232,24 +232,32 @@ def main():
                  fmt(metrics["recall"]), fmt(metrics["specificity"]),
                  fmt(metrics["balanced"]), 100 * fraction))
 
-    best = max(m["balanced"] for _, m, _ in scored if m["balanced"] is not None)
-    winners = [t for t, m, _ in scored if m["balanced"] == best]
+    balanced_vals = [m["balanced"] for _, m, _ in scored if m["balanced"] is not None]
     print()
-    print("Best balanced accuracy %.2f over thresholds %.2f..%.2f"
-          % (best, min(winners), max(winners)))
-    for threshold in (min(winners), max(winners), 0.0):
-        metrics = score(usable, threshold)
-        fraction = water_fraction(hist, threshold) * observed
-        print("  thr %6.2f  water %5.1f%% (%.0f ha)  TP%d FN%d FP%d TN%d"
-              % (threshold, 100 * fraction, fraction * aoi_ha,
-                 metrics["tp"], metrics["fn"], metrics["fp"], metrics["tn"]))
+    if balanced_vals:
+        best = max(balanced_vals)
+        plateau = [t for t, m, _ in scored if m["balanced"] == best]
+        print("Best balanced accuracy %.2f over thresholds %.2f..%.2f"
+              % (best, min(plateau), max(plateau)))
+        for threshold in (min(plateau), max(plateau), 0.0):
+            metrics = score(usable, threshold)
+            fraction = water_fraction(hist, threshold) * observed
+            print("  thr %6.2f  water %5.1f%% (%.0f ha)  TP%d FN%d FP%d TN%d"
+                  % (threshold, 100 * fraction, fraction * aoi_ha,
+                     metrics["tp"], metrics["fn"], metrics["fp"], metrics["tn"]))
+        chosen = max(plateau)
+        chosen_note = "ujung konservatif plateau"
+    else:
+        print("Balanced accuracy tidak dapat dihitung "
+              "(butuh minimal 1 positif dan 1 negatif berlabel yang punya data).")
+        chosen = config.CALIBRATED_DELTA_THRESHOLD
+        chosen_note = "ambang operasi"
 
     # The matrix says how many; this says which. A single FN caused by a point
     # sitting 0.008 below the threshold looks identical to a real miss in the
     # counts, and the two need different responses.
-    chosen = max(winners)
     print()
-    print("Sel per titik pada ambang %.2f (ujung konservatif plateau)" % chosen)
+    print("Sel per titik pada ambang %.2f (%s)" % (chosen, chosen_note))
     print("  %-20s %-10s %9s  %s" % ("point", "ground truth", label, "sel"))
     for point in points:
         shown = "      n/a" if point["value"] is None else "%9.3f" % point["value"]

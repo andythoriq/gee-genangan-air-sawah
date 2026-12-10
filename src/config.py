@@ -390,7 +390,8 @@ def label_for(name, event=None):
     return label
 
 # Radius around each validation point used when sampling MNDWI, in metres.
-# 30 m spans ~9 pixels of 10 m, which averages out single-pixel noise.
+# A 30 m radius disc covers ~0.28 ha (~28 pixels of 10 m; ~7 native 20 m SWIR
+# pixels), which averages out single-pixel noise.
 VALIDATION_BUFFER_M = 30
 
 # Threshold used only to draw a rough water layer in the preview map.

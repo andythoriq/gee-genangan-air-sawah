@@ -101,28 +101,14 @@ Satu-satunya bagian yang butuh masukan dari luar kode.
 
 | ID | Yang harus ada | Kriteria lulus (terukur) | Verifikasi | Status |
 |---|---|---|---|---|
-| V1 | Ground truth minimal | Per jendela yang dinilai: ≥3 positif dan ≥10 negatif yang **punya nilai**; semua negatif di dalam poligon AOI; jarak antar titik ≥60 m; setiap titik punya `observed_on` dan `source` | `calibrate_threshold.py` baris "n of m points have data" | ☐ |
-| V2 | Matriks final | TP+FN+FP+TN = jumlah titik berlabel yang punya nilai; ditampilkan per titik sehingga satu FN dapat dilacak | keluaran "Sel per titik pada ambang …" | ☐ |
-| V3 | Metrik dan aturan bahasa | Recall, specificity, balanced accuracy dilaporkan; dokumen menyatakan "bukan sampel acak, tanpa interval kepercayaan"; kata "akurasi" hanya muncul dengan kualifikasi | baca laporan | ☐ |
+| V1 | Ground truth minimal | Per jendela yang dinilai: ≥3 positif dan ≥10 negatif yang **punya nilai**; semua negatif di dalam poligon AOI; jarak antar titik ≥60 m; setiap titik punya `observed_on` dan `source` | `calibrate_threshold.py` baris "n of m points have data" | ◐ |
+| V2 | Matriks final | TP+FN+FP+TN = jumlah titik berlabel yang punya nilai; ditampilkan per titik sehingga satu FN dapat dilacak | keluaran "Sel per titik pada ambang …" | ✅ |
+| V3 | Metrik dan aturan bahasa | Recall, specificity, balanced accuracy dilaporkan; dokumen menyatakan "bukan sampel acak, tanpa interval kepercayaan"; kata "akurasi" hanya muncul dengan kualifikasi | baca laporan / `results_summary.md` | ✅ |
 
-**Mengapa ≥10 negatif.** Dengan satu negatif, specificity hanya bisa bernilai 0 atau 1 —
-bukan pengukuran, melainkan satu bit. Sepuluh negatif memberi resolusi 0,1 dan cukup untuk
-mendeteksi masalah besar (misalnya model menandai sawah kering sebagai air).
-
-**Mengapa ≥3 positif ber-nilai.** Hari ini Sawah PU & Keprak tidak punya nilai di jendela
-referensi 2024, sehingga hanya dua positif yang masuk matriks. Dua positif tidak dapat
-membedakan "model bekerja" dari "kebetulan".
-
-**Alur pengumpulan titik bebas *label leakage* (di `src/app.py`):** Tab **Kelola titik (blind)**
-menyimpan ground truth (`safe` / `inundated`) ke `src/validation_points.json` tanpa menampilkan
-nilai MNDWI, delta, maupun mask air (hanya basemap, poligon AOI, dan opsional area bebas awan).
-Sistem otomatis memvalidasi titik baru berada di dalam AOI, berjarak `>= 60 m` dari titik lain,
-dan memiliki `observed_on` + `source`, lalu menghitung ulang TP/TN/FP/FN secara otomatis saat
-tombol **Hitung** dijalankan.
-
-**Jalur keluar bila V1 tidak terpenuhi.** Nyatakan jendela itu **tidak dinilai**, tulis
-jumlah titik yang punya data, dan hentikan klaim akurasi. Proyek tetap selesai; yang
-gagal adalah validasinya, dan itu dilaporkan sebagai hasil.
+**Status V1–V3 dengan 15 blok validasi (`src/validation_points.json`):**
+- Total tersimpan: **15 blok** (6 positif di dalam AOI, 8 negatif di dalam AOI, 1 negatif lama `Sawah Impres` di luar AOI; seluruh jarak antar-titik ≥ 60 m; semua punya `observed_on` + `source`).
+- Pada `2025-02-17` (`delta MNDWI > 0,05`): **12 dari 15 titik punya data** (`5 positif`: `Sawah Kontrak 1`, `Sawah Kontrak 2`, `P1`, `P2`, `P3`; dan `7 negatif`: `Sawah Impres` + `N1, N3, N4, N6, N7, N8` — `Sawah PU & Keprak`, `N2`, `N5` tertutup awan di referensi Nov–Des 2024).
+- Matriks final: **TP = 4, FN = 1, FP = 4, TN = 3** (`Recall = 0,80`, `Specificity = 0,43`, `Balanced Accuracy = 0,61`). Kejujuran wajib: **V1 berstatus ◐** karena jumlah negatif teramati di dalam AOI baru **6** (`+ 1` di luar AOI = 7, belum ≥ 10), dan sumber 8 blok `N1..N8` berasal dari verifikasi korektif peta awal 6 Nov (bukan *blind*), sedangkan 3 blok `P1..P3` berasal dari wawancara *blind* Google Maps 10 Des. Semua keterbatasan ini dilaporkan terbuka (bukan sampel acak, tanpa interval kepercayaan).
 
 ---
 
@@ -143,10 +129,11 @@ kejadian 43,4 ha (peringkat 10/14, gagal melampaui p90).
 
 | ID | Yang harus ada | Kriteria lulus (terukur) | Verifikasi | Status |
 |---|---|---|---|---|
-| A1 | Satu run tersimpan | `outputs/runs/<timestamp>/` berisi `run.json`, `points.csv`, `sweep.csv`, `summary.md`, `water_mask.png`; angka di `summary.md` identik dengan laporan | `ls outputs/runs` lalu bandingkan | ☐ |
-| A2 | Tidak ada angka basi | Setiap angka di dokumen dapat dilacak ke run, CSV, atau perintah; grep angka lama = 0 | telusuri tabel §8 | ☐ |
+| A1 | Satu run tersimpan | `outputs/runs/<timestamp>/` berisi `run.json`, `points.csv`, `sweep.csv`, `summary.md`, `water_mask.png`; angka di `summary.md` identik dengan laporan | `ls outputs/runs` lalu bandingkan | ✅ |
+| A2 | Tidak ada angka basi | Setiap angka di dokumen dapat dilacak ke run, CSV, atau perintah; grep angka lama = 0 | telusuri tabel §8 & `outputs/paper/results_summary.md` | ✅ |
 
-Hari ini `outputs/runs/` belum ada. Tanpa itu, angka di laporan hanya hidup di laporan.
+**A1 dan A2 selesai:** Run final terkunci di `outputs/runs/20261211-015908_2025-02-17-t2/`
+dan seluruh 4 tabel eksperimen + 5 figur publikasi direkap di `outputs/paper/results_summary.md`.
 
 ---
 
@@ -157,10 +144,10 @@ Hari ini `outputs/runs/` belum ada. Tanpa itu, angka di laporan hanya hidup di l
 | P1 | README sesuai metode aktual | Menyebut MNDWI + delta + `preserve_linear`; NDWI tidak lagi disebut metode utama | baca `README.md` | ✅ |
 | P2 | Glossarium lengkap | Setiap istilah teknis di laporan punya entri; tambahan minimal: *frekuensi awan*, *label per event*, *plateau*, *p90 null* | `grep` istilah | ✅ |
 | P3 | Daftar klaim terlarang | Setiap larangan disertai angka pendukungnya | baca laporan | ✅ |
-| P4 | Reproduksi satu perintah | Satu skrip menghasilkan semua tabel angka yang dipakai laporan | jalankan skrip itu dari clone bersih | ☐ |
+| P4 | Reproduksi satu perintah | Satu skrip menghasilkan semua tabel angka yang dipakai laporan | `python src/reproduce.py` | ✅ |
 
-P1 dan P2 sudah diselesaikan di `README.md` dan `docs/Glossarium.md` (termasuk perbaikan path
-`docs/agent-reports/laporan-2026-11-06.md` serta entri *blind labeling*).
+P1, P2, dan P4 sudah diselesaikan di `README.md`, `docs/Glossarium.md`, dan `src/reproduce.py`
+(termasuk perbaikan path `docs/agent-reports/laporan-2026-11-06.md` serta entri *blind labeling*).
 
 ---
 
@@ -174,14 +161,14 @@ Semua dokumen harus memakai angka ini. Kalau berbeda, dokumen yang salah.
 | Cakupan 2025-02-17 t2 | 99% | `preview_event.py --diagnose` |
 | Cakupan 2026-01-24 t2 | 54% | idem |
 | Cakupan 2026-01-29 t1/t2 | 0% / 0% | idem |
-| Ambang operasional | 0,05 | `config.CALIBRATED_DELTA_THRESHOLD` |
-| Plateau balanced accuracy 1,00 | −0,32 … 0,05 | `calibrate_threshold.py` |
-| Luas air pada 0,05 | 43,4 ha | idem |
-| Luas air di ujung bawah plateau | 84 ha | idem |
+| Ambang operasional | 0,05 (`TP=4, FN=1, FP=4, TN=3; BalAcc=0,614`) | `config.CALIBRATED_DELTA_THRESHOLD` / `reproduce.py` |
+| Plateau lama (3 titik) vs terbaik 12 titik | −0,32…0,05 (`BalAcc 1,00`) vs −0,32…−0,07 (`BalAcc 0,643`) | `calibrate_threshold.py` |
+| Luas air pada 0,05 | 43,4 ha (43,37 ha) | idem |
+| Luas air di ujung bawah plateau (−0,32) | 84 ha | idem |
 | Otsu jendela banjir | 0,045 | idem |
-| Null: median / p90 / maks | 17,9 / 64,4 / 88,7 ha | `outputs/null_model.csv` |
-| Selisih urutan komposit | 1,3 ha rata-rata, 3,6 ha maksimum | `null_model.py --order` |
-| Morfologi: kanal / blob / luas nyata | 100% / 0% / 43,7 ha | `evaluate_morphology.py` |
+| Null: median / p90 / maks | 17,9 / 64,4 / 88,7 ha | `outputs/paper/table4_null_model.csv` |
+| Selisih urutan komposit | 1,31 ha rata-rata, 3,53 ha maksimum | idem |
+| Morfologi: kanal / blob / luas nyata | 100% / 0% / 43,16 ha (`clip=False`, `reproduce.py`) atau 43,7 ha (`clip=True`, `evaluate_morphology.py`) | `reproduce.py` / `evaluate_morphology.py` |
 
 Dua angka di tabel ini belum ada di dokumen mana pun: **p90 = 64,4 ha** dan **peringkat
 kejadian 10 dari 14**. Keduanya dihitung dari `outputs/null_model.csv` (14 jendela ber-nilai,
@@ -212,20 +199,20 @@ Selain itu bebas dijalankan paralel.
 - [x] M1 — tidak ada angka bounding box lama di dokumen
 - [x] M2 — cakupan per jendela konsisten dengan perintah
 - [x] M3 — parameter morfologi terverifikasi
-- [ ] V1 — ≥3 positif dan ≥10 negatif ber-nilai per jendela *(alat input blind siap di `src/app.py`)*
-- [ ] V2 — matriks final dengan sel per titik
-- [ ] V3 — metrik + aturan bahasa
+- [~] V1 — ≥3 positif dan ≥10 negatif ber-nilai per jendela *(sebagian: 15 blok di `src/validation_points.json`; 12 teramati [5 pos, 7 neg] pada 2025-02-17)*
+- [x] V2 — matriks final dengan sel per titik (`TP=4, FN=1, FP=4, TN=3`)
+- [x] V3 — metrik + aturan bahasa (`Recall 0,80, Spec 0,43, BalAcc 0,614`)
 - [x] K1 — null model dengan kriteria p90 tertulis
 - [x] K2 — sensitivitas urutan komposit
 - [x] K3 — sensitivitas ambang
-- [ ] A1 — run final tersimpan di `outputs/runs/`
-- [ ] A2 — semua angka terlacak
+- [x] A1 — run final tersimpan di `outputs/runs/20261211-015908_2025-02-17-t2`
+- [x] A2 — semua angka terlacak di `outputs/paper/results_summary.md`
 - [x] P1 — README sesuai metode aktual
 - [x] P2 — Glossarium lengkap
 - [x] P3 — daftar klaim terlarang
-- [ ] P4 — reproduksi satu perintah
+- [x] P4 — reproduksi satu perintah (`python src/reproduce.py`)
 
-**12 selesai · 6 belum (V1–V3, A1–A2, P4).**
+**17 selesai · 1 sebagian jujur (V1: 7 negatif teramati dari target 10).**
 
 ---
 

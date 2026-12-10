@@ -93,7 +93,7 @@ Urutan bagian:
 |---|---|---|
 | **Titik validasi** | Lokasi di lapangan yang kondisinya diketahui, dipakai menguji prediksi citra. | 4 titik: Sawah Kontrak 1, Sawah Impres, Sawah PU & Keprak, Sawah Kontrak 2. |
 | **Kontrol negatif** | Titik yang seharusnya **tidak** tergenang. Tanpa ini, false positive tidak akan pernah terdeteksi. | Sawah Impres (`expected: "safe"`). Letaknya 1.051 m di luar AOI — kelemahan yang tercatat. |
-| **Buffer** | Lingkaran di sekitar titik untuk merata-ratakan beberapa piksel. | 30 m, sekitar 9 piksel 10 m. |
+| **Buffer** | Lingkaran di sekitar titik untuk merata-ratakan beberapa piksel. | Radius 30 m, sekitar 28 piksel 10 m (luas ~0,28 ha; ~7 piksel SWIR native 20 m). |
 | **Ground truth** | Kondisi sebenarnya di lapangan yang dijadikan acuan. | Hasil survei/wawancara petak sawah (`inundated` atau `safe`), disimpan di `src/validation_points.json`. |
 | **Label per event** | Override label ground truth untuk satu titik pada satu tanggal event tertentu (`events` di `validation_points.json` via `config.label_for()`). | Satu sawah bisa tergenang di Feb 2025 tetapi aman atau `None` (tidak diamati) di Jan 2026; titik `None` tidak masuk confusion matrix. |
 | **Blind labeling** (pelabelan buta) | Menambah/melabeli titik validasi tanpa melihat nilai indeks atau peta hasil deteksi agar bebas *label leakage*. | Menu **Kelola titik (blind)** di `src/app.py` hanya menampilkan basemap, poligon AOI, dan opsional area bebas awan (tanpa MNDWI/delta). |

@@ -37,12 +37,15 @@ deteksi-genangan-sawah/
 │   ├── compare_baseline.py      # Eksplorasi MNDWI absolut kejadian vs referensi
 │   ├── preview_event.py         # Diagnostik cakupan awan & pratinjau satu jendela
 │   ├── runs.py                  # Simpan hasil run ke outputs/runs/
+│   ├── reproduce.py             # Reproduksi satu perintah: 4 eksperimen, tabel CSV, 5 figur, & arsip run
 │   └── app.py                   # Dashboard Streamlit (peta, validasi, kalibrasi, kelola titik blind)
 ├── docs/
 │   ├── AGENTS.md                # Konteks proyek & panduan pengembangan
 │   ├── Glossarium.md            # Daftar istilah teknis proyek
 │   ├── agent-reports/           # Laporan teknis, laporan proses, dan Definition of Done Fase 1
-│   └── paper-references/        # Literatur acuan (PDF di-gitignore)
+│   ├── dari-dosen/              # Arahan praktikum & contoh artikel acuan
+│   ├── paper-draft/             # Draft artikel ilmiah lengkap (Bab 1–5)
+│   └── paper-references*/       # Literatur acuan (PDF di-gitignore)
 ├── data/                        # Data lokal / ekspor fitur (Fase 2, di-gitignore)
 ├── notebooks/                   # Eksperimen notebook (Fase 2)
 ├── outputs/                     # Peta HTML, CSV, PNG, dan arsip runs (di-gitignore)
@@ -62,7 +65,10 @@ earthengine authenticate
 # 2. Jalankan dashboard Streamlit (termasuk tab Kelola titik blind)
 python -m streamlit run src/app.py
 
-# 3. Perintah CLI utama untuk reproduksi angka Fase 1
+# 3. Reproduksi satu perintah seluruh eksperimen, tabel CSV, figur PNG, dan arsip run final
+python src/reproduce.py
+
+# 4. Atau jalankan modul evaluasi per tahap secara terpisah
 python src/preview_event.py --diagnose
 python src/calibrate_threshold.py --event 2025-02-17 --mode delta
 python src/evaluate_morphology.py
