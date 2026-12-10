@@ -6,6 +6,7 @@ data/
 
 # Dokumen referensi besar
 docs/paper-references/*.pdf
+docs/paper-references/*.pdf
 
 # Python & Notebook caches
 __pycache__/
