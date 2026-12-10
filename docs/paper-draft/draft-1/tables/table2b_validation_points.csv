@@ -1,0 +1,16 @@
+point,lon,lat,inside_aoi,expected,observed_on,source,ndwi_abs,mndwi_abs,delta_ndwi,delta_mndwi_2025,cell_delta_005,delta_mndwi_2026
+Sawah Kontrak 1,107.83064,-6.39555,True,inundated,2025-02-17,survei awal 2025,-0.563,-0.367,-0.052,0.058,TP,
+Sawah Impres,107.80748,-6.3977,False,safe,2025-02-17,survei awal 2025,-0.772,-0.553,-0.313,-0.329,TN,
+Sawah PU & Keprak,107.81818,-6.38834,True,inundated,2025-02-17,survei awal 2025,-0.415,-0.197,,,-,
+Sawah Kontrak 2,107.82643,-6.39678,True,inundated,2025-02-17,survei awal 2025,-0.33,-0.148,0.114,0.237,TP,0.648
+Blok Utara Tengah (N1),107.821784,-6.386208,True,safe,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal),-0.215,0.099,0.052,0.103,FP,
+Blok Barat Laut (N2),107.81889,-6.388822,True,safe,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal),-0.573,-0.319,,,-,
+Blok Tengah Utara (N3),107.823502,-6.389116,True,safe,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal),-0.223,0.216,0.188,0.384,FP,0.348
+Blok Barat Tengah (N4),107.818758,-6.391461,True,safe,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal),-0.468,-0.234,-0.47,-0.371,TN,
+Blok Tengah Timur (N5),107.825203,-6.392173,True,safe,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal),-0.482,-0.217,,,-,0.736
+Blok Tengah Tenggara (N6),107.826465,-6.393998,True,safe,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal),-0.459,-0.2,0.02,0.188,FP,0.522
+Blok Barat Daya 1 (N7),107.820046,-6.394336,True,safe,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal),-0.56,-0.327,-0.172,0.099,FP,-0.245
+Blok Barat Daya 2 (N8),107.822747,-6.395139,True,safe,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal),-0.61,-0.402,-0.298,-0.041,TN,-0.038
+Lekukan Kali Tengah (P1),107.827984,-6.389043,True,inundated,2026-12-10,"wawancara warga lokal 2026-12-10 (blind Google Maps, langganan musim hujan)",-0.443,-0.17,-0.195,0.082,TP,0.601
+Koridor Jalan Selatan (P2),107.827647,-6.397281,True,inundated,2026-12-10,"wawancara warga lokal 2026-12-10 (blind Google Maps, langganan musim hujan)",-0.324,-0.029,0.066,0.366,TP,0.108
+Bantaran Kali Tenggara (P3),107.830355,-6.39656,True,inundated,2026-12-10,"wawancara warga lokal 2026-12-10 (blind Google Maps, langganan musim hujan)",-0.534,-0.288,-0.33,-0.061,FN,0.011

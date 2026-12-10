@@ -85,7 +85,7 @@ Tabel 1 merangkum posisi penelitian terdahulu beserta metode *baseline* yang dit
 
 Lokasi penelitian berada di kawasan pesawahan Desa Citrajaya, Kabupaten Subang, Jawa Barat. Batas kajian (*Area of Interest*, AOI) didefinisikan oleh poligon survei lapangan tertutup sebanyak 28 verteks (`config.AOI_RING`) dengan luas geodesik **172,7 ha** (sekitar 1,9 km utara–selatan dan 1,7 km timur–barat). Lanskap di dalam AOI tersusun atas mosaik petak sawah irigasi, permukiman kecil di tepi barat, serta aliran Kali Cigadung dan Kali Anyar di tepi timur, dengan relief datar total hanya 5,4 m. Peta wilayah studi beserta sebaran 15 blok validasi disajikan pada **Gambar 1**.
 
-![Wilayah studi Desa Citrajaya dan sebaran 15 blok validasi](../../outputs/figures/fig1_study_area_and_points.png)
+![Wilayah studi Desa Citrajaya dan sebaran 15 blok validasi](figures/fig1_study_area_and_points.png)
 *Gambar 1. Wilayah studi poligon survei Desa Citrajaya (172,7 ha) dan sebaran 15 blok validasi dari tiga sumber pengamatan.*
 
 Citra satelit yang digunakan adalah koleksi permukaan reflektan Sentinel-2 Level-2A yang telah diseragamkan (`COPERNICUS/S2_SR_HARMONIZED`) melalui Google Earth Engine (GEE). Kanal spektral yang dimanfaatkan meliputi pita tampak Merah (`B4`, 10 m), Hijau (`B3`, 10 m), Biru (`B2`, 10 m), inframerah dekat NIR (`B8`, 10 m), inframerah gelombang pendek SWIR1 (`B11`, resolusi asli 20 m yang di-*resample* GEE ke grid 10 m saat operasi antar-pita), serta pita klasifikasi awan *Scene Classification Layer* (`SCL`) dan `QA60`. Karena hampir seluruh rekaman di lokasi ini memiliki atribut tutupan awan per *scene* sebesar 70–100%, penyaringan awal `CLOUDY_PIXEL_PERCENTAGE` ditetapkan pada batas 100% agar tidak membuang *scene* yang sebagian piksel AOI-nya masih cerah; penyaringan awan sepenuhnya dijalankan per piksel.
@@ -111,7 +111,7 @@ flowchart TD
     G --> H["Statistik Luas (ha) & Kontrol Null-Model (17 Jendela Tenang)"]
 ```
 
-Seluruh pemrosesan citra dieksekusi di server Google Earth Engine (`earthengine-api >= 1.7`) menggunakan Python 3.12 pada environment Conda `ee` dengan pustaka pendukung `geemap`, `streamlit`, `streamlit-folium`, `folium`, `pandas`, `numpy`, `scipy`, dan `matplotlib`. Seluruh parameter kanonik, tabel eksperimen, lima figur publikasi 300 DPI, serta arsip *run* final (`outputs/runs/20261211-015908_2025-02-17-t2`) dibangkitkan secara deterministik oleh skrip `src/reproduce.py`.
+Seluruh pemrosesan citra dieksekusi di server Google Earth Engine (`earthengine-api >= 1.7`) menggunakan Python 3.12 pada environment Conda `ee` dengan pustaka pendukung `geemap`, `streamlit`, `streamlit-folium`, `folium`, `pandas`, `numpy`, `scipy`, dan `matplotlib`. Seluruh parameter kanonik, tabel eksperimen, lima figur publikasi 300 DPI, serta arsip *run* final (`outputs/runs/20261211-015908_2025-02-17-t2`) dibangkitkan secara deterministik oleh skrip `src/reproduce.py` (snapshot beku figur, tabel CSV, dan arsip *run* dibundel langsung di folder `figures/`, `tables/`, dan `run/`).
 
 ### 3.3 Formulasi Matematis Operator PCD Klasik
 
@@ -194,7 +194,7 @@ Hasil pemindaian cakupan awan pada seluruh jendela kejadian, jendela referensi, 
 | `pre_event_2025_02` | 2024-11-01 .. 2024-12-31 | 52 | **54,2** | 57,8 | 11,7 | Referensi event 2025-02-17 |
 | `pre_event_2026_01` | 2025-12-15 .. 2026-01-15 | 28 | **99,4** | **0,0** | **0,0** | Referensi event 2026-01-24 |
 
-![Cakupan bulanan Sentinel-2 dan perbandingan masker awan](../../outputs/figures/fig2_monthly_coverage.png)
+![Cakupan bulanan Sentinel-2 dan perbandingan masker awan](figures/fig2_monthly_coverage.png)
 *Gambar 2. (a) Cakupan bulanan AOI bebas awan sepanjang Januari 2024–Oktober 2026 yang menunjukkan kekosongan rutin pada Januari, dan (b) perbandingan cakupan `SCL`, `QA60`, serta `Strict` pada empat jendela kunci.*
 
 Dua temuan krusial muncul dari **Tabel 2** dan **Gambar 2** untuk menjawab **RQ1**. Pertama, **seluruh jendela puncak banjir (`t1`) memiliki cakupan 0,0%**, dan cakupan bulanan Januari 2025 maupun Januari 2026 juga tercatat 0,0%. Hal ini memaksa desain perbandingan bergeser dari *"puncak banjir vs sebelum banjir"* menjadi *"kondisi resesi pascahujan (`t2`) vs periode normal pra-kejadian"*. Kejadian `2026-01-29` dikeluarkan sepenuhnya karena baik `t1` maupun `t2` bernilai 0,0%. Kedua, perbandingan masker awan membuktikan kegagalan `QA60` pada kondisi tropis lembap: pada jendela referensi `pre_event_2026_01` yang terdiri atas 28 *scene*, masker **`SCL` mempertahankan 99,4% wilayah AOI**, sedangkan **`QA60` dan `Strict` membuang 100% piksel hingga menjadi 0,0%**. Pada `pre_event_2025_02`, `Strict` pun menggerus cakupan irisan hingga hanya tersisa 11,7% karena perbedaan definisi *cirrus* tipis antara `QA60` dan `SCL`. Temuan ini sejalan dengan evaluasi CMIX [3] dan CloudSEN12 [4] mengenai sensitivitas tinggi bit *cirrus* berbasis aturan pada atmosfer lembap, sehingga pemilihan `SCL` sebagai masker default memiliki pembenaran empiris yang kuat.
@@ -238,7 +238,7 @@ Kinerja komparatif seluruh baseline indeks spektral (`NDWI absolut`, `MNDWI abso
 | `Blok Barat Daya 1 (N7)` | Wawancara 6 Nov (peta) | `safe` | $-0{,}560$ | $-0{,}327$ | $-0{,}172$ | $0{,}099$ | **FP** | $-0{,}245$ |
 | `Blok Barat Daya 2 (N8)` | Wawancara 6 Nov (peta) | `safe` | $-0{,}610$ | $-0{,}402$ | $-0{,}298$ | $-0{,}041$ | **TN** | $-0{,}038$ |
 
-![Sapuan ambang dan sebaran Delta MNDWI per blok validasi](../../outputs/figures/fig3_threshold_sweep_and_otsu.png)
+![Sapuan ambang dan sebaran Delta MNDWI per blok validasi](figures/fig3_threshold_sweep_and_otsu.png)
 *Gambar 3. (a) Kurva sapuan ambang $\Delta\text{MNDWI}$ pada 12 blok teramati (`2025-02-17`) beserta titik operasi `0,05` dan Otsu `0,045`, serta (b) nilai $\Delta\text{MNDWI}$ per blok validasi.*
 
 Menjawab **RQ2**, **Tabel 3** dan **Tabel 4** memperlihatkan tiga pola empiris penting:
@@ -272,7 +272,7 @@ Hasil uji komparatif operator morfologi pada geometri sintetis (kanal berkelok s
 | `path len=15` (polos) | 81,50 | 187,9 | Meluas drastis bila tidak dikembalikan ke batas valid piksel awal |
 | **`clean len=15` (diusulkan)** | **43,16** | **99,5** | **Membersihkan bintik *noise*, mengisi lubang 1 piksel, dan menjaga batas masker** |
 
-![Perbandingan visual morfologi sintetis dan nyata beserta retensi per kelas](../../outputs/figures/fig4_morphology_comparison.png)
+![Perbandingan visual morfologi sintetis dan nyata beserta retensi per kelas](figures/fig4_morphology_comparison.png)
 *Gambar 4. Perbandingan visual morfologi pada geometri sintetis (a–c), citra nyata `2025-02-17` (d–e), dan grafik retensi per kelas geometri sintetis (f).*
 
 Menjawab bagian pertama **RQ3**, **Tabel 5** dan **Gambar 4** menunjukkan keunggulan struktural yang tegas tanpa memerlukan data DEM eksternal [8], [9]. *Circular opening* standar (`r=1` maupun `r=2`) gagal total mempertahankan sungai sempit (**retensi kanal 0,0%**), sementara filter komponen terhubung (`small objects >= 12 px`) gagal membuang blok *noise* berukuran 16 piksel (**retensi blok 100,0%**). Sebaliknya, `path len=15` tanpa penebalan hanya mempertahankan **35,1%** kanal karena kelokan sungai memutus elemen garis lurus. Penambahan dilasi–erosi sementara 1 piksel (`preserve len=15` dan `clean len=15`) menaikkan retensi kanal menjadi **100,0%** sekaligus menekan pematang dan blok *noise* hingga **0,0%**. Pada citra nyata (**Tabel 6**), pemulihan jejak masker awan asli pada akhir `morphology.clean()` mencegah artefak pemuaian luas di tepi awan (berbeda dengan `circular r=2` yang membengkak menjadi `48,43 ha` / `111,7%`), sehingga luas bersih terjaga pada **`43,16 ha` (99,5%)** pada komposit penuh (atau `43,7 ha` apabila komposit telah dipotong ke poligon AOI sebelum operasi fokal pada `evaluate_morphology.py`).
@@ -303,7 +303,7 @@ Hasil kontrol *null-model* pada 17 jendela tenang 16-hari sepanjang Maret–Nove
 | 0,08 | 3 | 2 | 4 | 3 | 0,600 | 0,429 | 0,514 | 38,87 (22,6%) |
 | 0,10 | 2 | 3 | 3 | 4 | 0,400 | 0,571 | 0,486 | 36,31 (21,1%) |
 
-![Distribusi luas kontrol null-model 2025 versus jendela banjir](../../outputs/figures/fig5_null_model_control.png)
+![Distribusi luas kontrol null-model 2025 versus jendela banjir](figures/fig5_null_model_control.png)
 *Gambar 5. Kontrol null-model pada 14 jendela tenang 16-hari sepanjang Maret–November 2025 dibandingkan dengan luas jendela banjir `2025-02-17` (`43,37 ha`) dan batas `p90` (`64,41 ha`).*
 
 Menjawab bagian kedua **RQ3**, **Tabel 7** dan **Gambar 5** menyingkap temuan pembatas yang paling krusial: kendati `43,37 ha` lebih tinggi daripada median jendela tenang (`17,86 ha`), angka tersebut hanya berada di **peringkat 10 dari 14 jendela tenang** dan **gagal melampaui batas `p90` (`64,41 ha`)**, bahkan jauh di bawah puncak Agustus 2025 sebesar **`88,68 ha`**. Puncak Agustus tersebut bukan kesalahan algoritma, melainkan periode olah tanah (*land preparation*) musim tanam kedua ketika petak sawah dibajak dan digenangi secara terencana sehingga memiliki nilai MNDWI lebih tinggi dibandingkan referensi vegetatif November–Desember 2024. Uji urutan komposit membuktikan bahwa *index-of-median* dan *median-of-index* hanya berselisih `1,31 ha` rata-rata dan menghasilkan peringkat yang sama. Sementara itu, **Tabel 8** menunjukkan kesimpulan stabil di rentang $\tau \in [0{,}03, 0{,}05]$ (`Balanced Acc. = 0,614`) dan turun tajam saat $\tau \ge 0{,}06$ akibat jatuhnya `Sawah Kontrak 1` (`+0,058`) ke kelas *False Negative*.

@@ -44,7 +44,7 @@ deteksi-genangan-sawah/
 │   ├── Glossarium.md            # Daftar istilah teknis proyek
 │   ├── agent-reports/           # Laporan teknis, laporan proses, dan Definition of Done Fase 1
 │   ├── dari-dosen/              # Arahan praktikum & contoh artikel acuan
-│   ├── paper-draft/             # Draft artikel ilmiah lengkap (Bab 1–5)
+│   ├── paper-draft/             # Bundel draft artikel ilmiah (draft-1/: naskah, figur, tabel CSV, snapshot run)
 │   └── paper-references*/       # Literatur acuan (PDF di-gitignore)
 ├── data/                        # Data lokal / ekspor fitur (Fase 2, di-gitignore)
 ├── notebooks/                   # Eksperimen notebook (Fase 2)
