@@ -24,3 +24,12 @@ def ndwi(image):
     the right choice for sediment-laden water.
     """
     return image.normalizedDifference([config.GREEN, config.NIR]).rename("NDWI")
+
+
+def ndvi(image):
+    """Normalized Difference Vegetation Index: (NIR - Red) / (NIR + Red).
+
+    Helps separate vegetated paddy canopy from open water and wet bare soil
+    in Phase 2 multi-band classification.
+    """
+    return image.normalizedDifference([config.NIR, config.RED]).rename("NDVI")
