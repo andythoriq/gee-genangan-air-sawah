@@ -71,11 +71,11 @@ Meski efektif di wilayah berlembah dan berelief nyata, ketergantungan pada DEM/H
 
 Tabel 1 merangkum posisi penelitian terdahulu beserta metode *baseline* yang diturunkan untuk dievaluasi pada Bab 4.
 
-| Klaster Studi | Referensi Kunci | Metode / Temuan Utama | Metrik Dilaporkan | Keterbatasan di Konteks Studi | Baseline Diturunkan di Penelitian Ini |
-|---|---|---|---|---|---|
-| Penyaringan Awan | Tarrio dkk. [2], Skakun dkk. [3], Aybar dkk. [4] | Evaluasi `Sen2Cor/SCL`, `Fmask`, `MAJA`, `s2cloudless`, ansambel | OA, *omission*, *commission* | Awan monsun tebal & *commission* pada masker berbasis aturan di tropis | `QA60` vs `SCL` vs `Strict` (cakupan AOI %) |
-| Indeks & Thresholding | McFeeters [5], Xu [6], Otsu [10], Kordelas dkk. [12], Li dkk. [13], Goffi dkk. [7], Pena-Regueiro dkk. [14] | `NDWI`, `MNDWI`, Otsu, `ICA`, integrasi `OWA`, ambang negatif lahan basah | OA, $\kappa$, *F-score*, $R^2$ | Air keruh dan sawah teririgasi menurunkan akurasi ($F < 0{,}75$ [7]) | `NDWI abs`, `MNDWI abs`, $\Delta\text{NDWI}$, $\Delta\text{MNDWI}$ + Otsu (*Recall*, *Spec*, *BalAcc*) |
-| Pelestarian Sungai & Morfologi | Heijmans dkk. [11], Samela dkk. [8], Yi dkk. [9] | *Path opening*, integrasi `DEM/HAND` + peningkatan linier | Akurasi, $\kappa$, *F1-score*, retensi | DEM tidak *transferable* pada relief datar 5,4 m; *circular opening* menghapus sungai | `Circular r=1/2`, `Small Objects`, `Path len=15` polos vs `Clean/Preserve-Linear len=15` |
+| Klaster Studi                  | Referensi Kunci                                                                                             | Metode / Temuan Utama                                                             | Metrik Dilaporkan                          | Keterbatasan di Konteks Studi                                                             | Baseline Diturunkan di Penelitian Ini                                                                                |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Penyaringan Awan               | Tarrio dkk. [2], Skakun dkk. [3], Aybar dkk. [4]                                                            | Evaluasi `Sen2Cor/SCL`, `Fmask`, `MAJA`, `s2cloudless`, ansambel          | OA, *omission*, *commission*           | Awan monsun tebal & *commission* pada masker berbasis aturan di tropis                  | `QA60` vs `SCL` vs `Strict` (cakupan AOI %)                                                                    |
+| Indeks & Thresholding          | McFeeters [5], Xu [6], Otsu [10], Kordelas dkk. [12], Li dkk. [13], Goffi dkk. [7], Pena-Regueiro dkk. [14] | `NDWI`, `MNDWI`, Otsu, `ICA`, integrasi `OWA`, ambang negatif lahan basah | OA, $\kappa$, *F-score*, $R^2$       | Air keruh dan sawah teririgasi menurunkan akurasi ($F < 0{,}75$ [7])                    | `NDWI abs`, `MNDWI abs`, $\Delta\text{NDWI}$, $\Delta\text{MNDWI}$ + Otsu (*Recall*, *Spec*, *BalAcc*) |
+| Pelestarian Sungai & Morfologi | Heijmans dkk. [11], Samela dkk. [8], Yi dkk. [9]                                                            | *Path opening*, integrasi `DEM/HAND` + peningkatan linier                     | Akurasi, $\kappa$, *F1-score*, retensi | DEM tidak *transferable* pada relief datar 5,4 m; *circular opening* menghapus sungai | `Circular r=1/2`, `Small Objects`, `Path len=15` polos vs `Clean/Preserve-Linear len=15`                     |
 
 ---
 
@@ -91,65 +91,76 @@ Lokasi penelitian berada di kawasan pesawahan Desa Citrajaya, Kabupaten Subang, 
 Citra satelit yang digunakan adalah koleksi permukaan reflektan Sentinel-2 Level-2A yang telah diseragamkan (`COPERNICUS/S2_SR_HARMONIZED`) melalui Google Earth Engine (GEE). Kanal spektral yang dimanfaatkan meliputi pita tampak Merah (`B4`, 10 m), Hijau (`B3`, 10 m), Biru (`B2`, 10 m), inframerah dekat NIR (`B8`, 10 m), inframerah gelombang pendek SWIR1 (`B11`, resolusi asli 20 m yang di-*resample* GEE ke grid 10 m saat operasi antar-pita), serta pita klasifikasi awan *Scene Classification Layer* (`SCL`) dan `QA60`. Karena hampir seluruh rekaman di lokasi ini memiliki atribut tutupan awan per *scene* sebesar 70–100%, penyaringan awal `CLOUDY_PIXEL_PERCENTAGE` ditetapkan pada batas 100% agar tidak membuang *scene* yang sebagian piksel AOI-nya masih cerah; penyaringan awan sepenuhnya dijalankan per piksel.
 
 Tiga kejadian banjir yang dilaporkan warga lokal dianalisis beserta jendela *baseline* pra-kejadian masing-masing sebagai berikut:
+
 - **Kejadian `2025-02-17`:** puncak `t1` (`2025-02-15..2025-02-19`), resesi `t2` (`2025-02-22..2025-03-04`), referensi `pre_event_2025_02` (`2024-11-01..2024-12-31`).
 - **Kejadian `2026-01-24`:** puncak `t1` (`2026-01-22..2026-01-26`), resesi `t2` (`2026-01-29..2026-02-08`), referensi `pre_event_2026_01` (`2025-12-15..2026-01-15`).
 - **Kejadian `2026-01-29`:** puncak `t1` (`2026-01-27..2026-01-31`), resesi `t2` (`2026-02-03..2026-02-13`), referensi `pre_event_2026_01`.
-Sebagai pembanding tambahan dampak musim tanam, disiapkan pula referensi musim kemarau `dry_season_2024` (`2024-06-01..2024-08-31`). Suatu kejadian dinilai hanya apabila minimal salah satu jendela pengamatannya memiliki cakupan piksel valid $\ge 50\%$ dari luas AOI.
+  Sebagai pembanding tambahan dampak musim tanam, disiapkan pula referensi musim kemarau `dry_season_2024` (`2024-06-01..2024-08-31`). Suatu kejadian dinilai hanya apabila minimal salah satu jendela pengamatannya memiliki cakupan piksel valid $\ge 50\%$ dari luas AOI.
 
 ### 3.2 Arsitektur Alur Proses dan Lingkungan Komputasi
 
 Seluruh alur kerja penelitian disusun secara modular agar setiap tahapan dapat diaudit, dijalankan ulang melalui satu perintah reproduksi (`src/reproduce.py`), serta dieksplorasi secara interaktif melalui aplikasi web Streamlit (`src/app.py`). Alur pemrosesan ditunjukkan pada diagram berikut:
 
-```mermaid
-flowchart TD
-    A["Sentinel-2 L2A (S2_SR_HARMONIZED)"] --> B["Masker Awan per Piksel: SCL (utama), QA60, Strict"]
-    B --> C["Komposit Median: Jendela Kejadian & Jendela Referensi"]
-    C --> D["Cek Gerbang Cakupan AOI (>= 50%)"]
-    D --> E["Ekstraksi Indeks: MNDWI, NDWI, & Delta Multitemporal"]
-    E --> F["Kalibrasi 121 Ambang (15 Blok) + Pembanding Otsu"]
-    F --> G["Morfologi Preserve-Linear Path Opening (17 arah, len=15) + Closing"]
-    G --> H["Statistik Luas (ha) & Kontrol Null-Model (17 Jendela Tenang)"]
-```
+![Diagram alur proses penelitian](figures/fig0_alur_proses.png)
+*Diagram alur pemrosesan citra digital Sentinel-2 dan pembandingan metode ML pada penelitian ini.*
 
 Seluruh pemrosesan citra dieksekusi di server Google Earth Engine (`earthengine-api >= 1.7`) menggunakan Python 3.12 pada environment Conda `ee` dengan pustaka pendukung `geemap`, `streamlit`, `streamlit-folium`, `folium`, `pandas`, `numpy`, `scipy`, dan `matplotlib`. Seluruh parameter kanonik, tabel eksperimen, lima figur publikasi 300 DPI, serta arsip *run* final (`outputs/runs/20261211-015908_2025-02-17-t2`) dibangkitkan secara deterministik oleh skrip `src/reproduce.py` (snapshot beku figur, tabel CSV, dan arsip *run* dibundel langsung di folder `figures/`, `tables/`, dan `run/`).
 
 ### 3.3 Formulasi Matematis Operator PCD Klasik
 
 #### a. Masker Awan dan Komposit Median
+
 Pada strategi `SCL`, suatu piksel dinyatakan valid ($V_{\text{SCL}} = 1$) apabila kelas `SCL` tidak termasuk bayangan awan (kelas 3), awan probabilitas sedang (8), awan probabilitas tinggi (9), *cirrus* tipis (10), maupun salju/es (11):
 
-$$V_{\text{SCL}}(p) = \mathbb{I}\left[\text{SCL}(p) \notin \{3, 8, 9, 10, 11\}\right]$$
+$$
+V_{\text{SCL}}(p) = \mathbb{I}\left[\text{SCL}(p) \notin \{3, 8, 9, 10, 11\}\right]
+$$
 
 Sebagai pembanding, `QA60` menolak bit awan opak (bit 10) dan *cirrus* (bit 11), sedangkan `Strict` mensyaratkan irisan keduanya ($V_{\text{Strict}} = V_{\text{SCL}} \land V_{\text{QA60}}$). Piksel valid dalam satu jendela waktu digabungkan memakai **median** agar satu *scene* yang masih menyisakan kabut tidak menarik nilai reflektan. Komposit utama menggunakan urutan *index-of-median* (median reflektan tiap pita terlebih dahulu sebelum dihitung indeksnya), lalu diuji sensitivitasnya terhadap urutan *median-of-index*.
 
 #### b. Indeks Spektral dan Perubahan Multitemporal
+
 Nilai `NDWI` [5] dan `MNDWI` [6] per piksel dihitung dari reflektan pita Hijau ($B_3$), NIR ($B_8$), dan SWIR1 ($B_{11}$):
 
-$$\text{NDWI} = \frac{B_3 - B_8}{B_3 + B_8}, \qquad \text{MNDWI} = \frac{B_3 - B_{11}}{B_3 + B_{11}}$$
+$$
+\text{NDWI} = \frac{B_3 - B_8}{B_3 + B_8}, \qquad \text{MNDWI} = \frac{B_3 - B_{11}}{B_3 + B_{11}}
+$$
 
 Karena bentuk selisih ternormalisasi saling meniadakan faktor skala 10.000 pada Sentinel-2 Level-2A, tidak diperlukan pembagian skala sebelum perhitungan indeks. Perubahan kebasahan antarwaktu ($\Delta\text{MNDWI}$) didefinisikan sebagai selisih antara jendela kejadian ($t_{\text{ev}}$) dan jendela referensi ($t_{\text{ref}}$) pada irisan piksel yang sama-sama bebas awan:
 
-$$\Delta\text{MNDWI}(p) = \text{MNDWI}_{t_{\text{ev}}}(p) - \text{MNDWI}_{t_{\text{ref}}}(p)$$
+$$
+\Delta\text{MNDWI}(p) = \text{MNDWI}_{t_{\text{ev}}}(p) - \text{MNDWI}_{t_{\text{ref}}}(p)
+$$
 
 Nilai positif menunjukkan peningkatan kebasahan relatif terhadap kondisi normal jendela referensi.
 
 #### c. Kalibrasi Ambang dan Metode Otsu
+
 Untuk memperoleh masker air biner awal $M_0(p) = \mathbb{I}[\Delta\text{MNDWI}(p) > \tau]$, dilakukan sapuan 121 nilai ambang $\tau \in [-0{,}60, +0{,}60]$ dengan langkah $0{,}01$ terhadap titik validasi lapangan. Bila terdapat rentang *plateau* dengan nilai *balanced accuracy* maksimum yang identik, dipilih ujung paling konservatif (luas air terkecil yang tetap mempertahankan pemisahan kelas). Sebagai pembanding independen bebas label, algoritma Otsu [10] diterapkan pada histogram 400 *bin* pada rentang $[-2{,}0, +2{,}0]$ (dan 200 *bin* pada $[-1{,}0, +1{,}0]$ untuk indeks absolut) dengan memaksimalkan varians antar-kelas:
 
-$$\sigma_B^2(\tau) = \omega_0(\tau)\,\omega_1(\tau)\left[\mu_0(\tau) - \mu_1(\tau)\right]^2$$
+$$
+\sigma_B^2(\tau) = \omega_0(\tau)\,\omega_1(\tau)\left[\mu_0(\tau) - \mu_1(\tau)\right]^2
+$$
 
 dengan $\omega_0, \omega_1$ adalah probabilitas kumulatif kelas kering dan basah serta $\mu_0, \mu_1$ adalah rata-rata masing-masing kelas.
 
 #### d. Morfologi Pelestarian Sungai (*Preserve-Linear Path Opening*)
+
 Agar pematang sawah pendek dan bintik *noise* terhapus tanpa memutus saluran sungai berkelok selebar 1–2 piksel, digunakan aproksimasi *path opening* [11] berbasis gabungan *morphological opening* garis lurus pada 17 orientasi sudut $\Theta = \{0^\circ, 11^\circ, 22^\circ, \dots, 176^\circ\}$. Untuk setiap sudut $\theta \in \Theta$ dan panjang $L = 15$ piksel ($150\text{ m}$ pada grid $10\text{ m}$), *line kernel* selebar 1 piksel $K_{L,\theta}$ didefinisikan sebagai himpunan piksel $(u, v)$ berjarak tegak lurus $\le 0{,}5$ piksel terhadap garis bersudut $\theta$ yang melewati pusat kernel:
 
-$$K_{L,\theta}(u, v) = \mathbb{I}\left[\left|u \sin\theta - v \cos\theta\right| \le 0{,}5\right], \quad u, v \in \left\{-\frac{L-1}{2}, \dots, \frac{L-1}{2}\right\}$$
+$$
+K_{L,\theta}(u, v) = \mathbb{I}\left[\left|u \sin\theta - v \cos\theta\right| \le 0{,}5\right], \quad u, v \in \left\{-\frac{L-1}{2}, \dots, \frac{L-1}{2}\right\}
+$$
 
 Karena garis lurus kaku tidak dapat mengikuti kelokan sungai selebar 1 piksel secara langsung, masker biner $M_0$ terlebih dahulu didilasikan dengan elemen cakram berjari-jari 1 piksel ($D_1$) agar saluran menjadi selebar 3 piksel sehingga elemen garis dapat melintasi kelokan, dikenai gabungan *opening* garis di seluruh 17 arah, dierosikan kembali dengan $D_1$, dirapikan dengan *closing* cakram radius 1 piksel ($C_1$), dan akhirnya dipulihkan jejak *mask* awan aslinya agar lubang awan tidak ikut terisi oleh operasi fokal:
 
-$$\text{preserve}(M_0) = \left(\bigcup_{\theta \in \Theta} (M_0 \oplus D_1) \circ K_{L,\theta}\right) \ominus D_1$$
+$$
+\text{preserve}(M_0) = \left(\bigcup_{\theta \in \Theta} (M_0 \oplus D_1) \circ K_{L,\theta}\right) \ominus D_1
+$$
 
-$$M_{\text{clean}} = \Big(\big(\text{preserve}(M_0) \oplus D_1\big) \ominus D_1\Big) \odot \text{mask}(M_0)$$
+$$
+M_{\text{clean}} = \Big(\big(\text{preserve}(M_0) \oplus D_1\big) \ominus D_1\Big) \odot \text{mask}(M_0)
+$$
 
 di mana $\oplus$, $\ominus$, dan $\circ$ berturut-turut menyatakan dilasi, erosi, dan *opening*, sedangkan $\odot \text{mask}(M_0)$ adalah pemulihan batas piksel valid bebas awan. Luas total dihitung secara geodesik menggunakan penjumlahan `ee.Image.pixelArea()` di dalam poligon AOI.
 
@@ -160,13 +171,16 @@ Untuk menghindari bias akibat hanya bertumpu pada empat titik awal (yang hanya m
 Setiap titik mewakili satu plot lingkaran berjari-jari $30\text{ m}$ (`VALIDATION_BUFFER_M = 30`, luas $\approx 0{,}28\text{ ha}$ atau $\approx 28$ piksel Sentinel-2 ukuran 10 m) dengan jarak minimal antar-pusat titik $\ge 60\text{ m}$ (`MIN_POINT_SPACING_M = 60`) agar tidak ada piksel yang terhitung ganda. Nilai pada titik dihitung sebagai rata-rata piksel bebas awan di dalam lingkaran tersebut.
 
 Ke-15 blok validasi dikelompokkan secara transparan berdasarkan asal pengamatannya:
+
 1. **Empat titik survei awal (2025):** tiga titik tergenang di dalam AOI (`Sawah Kontrak 1`, `Sawah PU & Keprak`, `Sawah Kontrak 2`) serta satu kontrol negatif (`Sawah Impres`) yang terletak 1.051 m di luar batas barat daya AOI.
 2. **Delapan blok aman hasil verifikasi peta (wawancara warga lokal 6 November 2026 — `N1` hingga `N8`):** diekstrak dari tanda silang hijau pada peta aplikasi awal yang dinyatakan warga **tidak terkena banjir** saat kejadian Februari 2025. Karena pengamatan ini bersifat verifikasi korektif atas peta awal `2025-02-17`, seluruh blok `N1..N8` diberi *override* `None` (tidak dinilai) untuk event Januari 2026 dan dilaporkan terbuka sebagai verifikasi non-*blind*.
 3. **Tiga blok tergenang *blind* (wawancara warga lokal 10 Desember 2026 — `P1` hingga `P3`):** diekstrak dari coretan merah *blind* di atas citra satelit Google Maps (tanpa layer indeks) yang dinyatakan warga hampir selalu pasti tergenang setiap musim hujan (`Lekukan Kali Tengah P1`, `Koridor Jalan Selatan P2`, dan `Bantaran Kali Tenggara P3`). Zona hijau/cyan pada catatan wawancara yang dinyatakan *tidak yakin* oleh warga serta satu coretan ujung selatan (`R5`, $\sim 75\text{ m}$ di luar poligon AOI) sengaja dikeluarkan dari perhitungan matriks.
 
 Kinerja klasifikasi pada ambang $\tau$ dievaluasi menggunakan *Recall*, *Specificity*, dan *Balanced Accuracy*:
 
-$$\text{Recall} = \frac{\text{TP}}{\text{TP} + \text{FN}}, \qquad \text{Specificity} = \frac{\text{TN}}{\text{TN} + \text{FP}}, \qquad \text{Balanced Accuracy} = \frac{\text{Recall} + \text{Specificity}}{2}$$
+$$
+\text{Recall} = \frac{\text{TP}}{\text{TP} + \text{FN}}, \qquad \text{Specificity} = \frac{\text{TN}}{\text{TN} + \text{FP}}, \qquad \text{Balanced Accuracy} = \frac{\text{Recall} + \text{Specificity}}{2}
+$$
 
 ### 3.5 Kontrol Null-Model dan Uji Sensitivitas
 
@@ -182,17 +196,17 @@ Hasil pemindaian cakupan awan pada seluruh jendela kejadian, jendela referensi, 
 
 **Tabel 2.** Perbandingan cakupan piksel AOI bebas awan (%) antara masker `SCL`, `QA60`, dan `Strict` pada seluruh jendela kejadian dan referensi.
 
-| Jendela | Rentang Tanggal | Jumlah *Scene* | `SCL` (%) | `QA60` (%) | `Strict` (%) | Status Evaluasi |
-|---|---|---:|---:|---:|---:|---|
-| `2025-02-17 t1` | 2025-02-15 .. 2025-02-19 | 2 | 0,0 | 0,0 | 0,0 | Dikeluarkan (puncak tertutup awan) |
-| `2025-02-17 t2` | 2025-02-22 .. 2025-03-04 | 8 | **99,4** | 99,4 | 99,4 | **Dinilai penuh** ($\ge 50\%$) |
-| `2026-01-24 t1` | 2026-01-22 .. 2026-01-26 | 4 | 0,0 | 0,0 | 0,0 | Dikeluarkan (puncak tertutup awan) |
-| `2026-01-24 t2` | 2026-01-29 .. 2026-02-08 | 6 | **54,1** | 87,0 | 48,2 | **Dinilai sebagian** (45,9% berawan) |
-| `2026-01-29 t1` | 2026-01-27 .. 2026-01-31 | 4 | 0,0 | 0,0 | 0,0 | Dikeluarkan (0% cakupan) |
-| `2026-01-29 t2` | 2026-02-03 .. 2026-02-13 | 6 | 0,0 | 0,0 | 0,0 | Dikeluarkan (0% cakupan) |
-| `dry_season_2024` | 2024-06-01 .. 2024-08-31 | 72 | 99,4 | 99,4 | 99,4 | Pembanding kemarau |
-| `pre_event_2025_02` | 2024-11-01 .. 2024-12-31 | 52 | **54,2** | 57,8 | 11,7 | Referensi event 2025-02-17 |
-| `pre_event_2026_01` | 2025-12-15 .. 2026-01-15 | 28 | **99,4** | **0,0** | **0,0** | Referensi event 2026-01-24 |
+| Jendela               | Rentang Tanggal          | Jumlah *Scene* |    `SCL` (%) |  `QA60` (%) | `Strict` (%) | Status Evaluasi                            |
+| --------------------- | ------------------------ | ---------------: | -------------: | ------------: | -------------: | ------------------------------------------ |
+| `2025-02-17 t1`     | 2025-02-15 .. 2025-02-19 |                2 |            0,0 |           0,0 |            0,0 | Dikeluarkan (puncak tertutup awan)         |
+| `2025-02-17 t2`     | 2025-02-22 .. 2025-03-04 |                8 | **99,4** |          99,4 |           99,4 | **Dinilai penuh** ($\ge 50\%$)     |
+| `2026-01-24 t1`     | 2026-01-22 .. 2026-01-26 |                4 |            0,0 |           0,0 |            0,0 | Dikeluarkan (puncak tertutup awan)         |
+| `2026-01-24 t2`     | 2026-01-29 .. 2026-02-08 |                6 | **54,1** |          87,0 |           48,2 | **Dinilai sebagian** (45,9% berawan) |
+| `2026-01-29 t1`     | 2026-01-27 .. 2026-01-31 |                4 |            0,0 |           0,0 |            0,0 | Dikeluarkan (0% cakupan)                   |
+| `2026-01-29 t2`     | 2026-02-03 .. 2026-02-13 |                6 |            0,0 |           0,0 |            0,0 | Dikeluarkan (0% cakupan)                   |
+| `dry_season_2024`   | 2024-06-01 .. 2024-08-31 |               72 |           99,4 |          99,4 |           99,4 | Pembanding kemarau                         |
+| `pre_event_2025_02` | 2024-11-01 .. 2024-12-31 |               52 | **54,2** |          57,8 |           11,7 | Referensi event 2025-02-17                 |
+| `pre_event_2026_01` | 2025-12-15 .. 2026-01-15 |               28 | **99,4** | **0,0** |  **0,0** | Referensi event 2026-01-24                 |
 
 ![Cakupan bulanan Sentinel-2 dan perbandingan masker awan](figures/fig2_monthly_coverage.png)
 *Gambar 2. (a) Cakupan bulanan AOI bebas awan sepanjang Januari 2024–Oktober 2026 yang menunjukkan kekosongan rutin pada Januari, dan (b) perbandingan cakupan `SCL`, `QA60`, serta `Strict` pada empat jendela kunci.*
@@ -205,43 +219,44 @@ Kinerja komparatif seluruh baseline indeks spektral (`NDWI absolut`, `MNDWI abso
 
 **Tabel 3.** Perbandingan performa baseline indeks spektral dan kalibrasi ambang pada 15 blok validasi (`2025-02-17` dan `2026-01-24`).
 
-| Metode | Event | Pengaturan Ambang | Teramati (%) | $n$ Terukur | TP | FN | FP | TN | *Recall* | *Specificity* | *Balanced Acc.* | Luas Air (ha / % AOI) | Otsu (ha) |
-|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| `NDWI absolut` | `2025-02-17` | Titik operasi ($0{,}00$) | 100,0 | 15 | 0 | 6 | 0 | 9 | 0,000 | 1,000 | 0,500 | 1,29 (0,7%) | $-0{,}415$ (88,33) |
-| `NDWI absolut` | `2025-02-17` | Terbaik plateau ($-0{,}45$) | 100,0 | 15 | 4 | 2 | 2 | 7 | 0,667 | 0,778 | 0,722 | 101,89 (59,2%) | $-0{,}415$ (88,33) |
-| `MNDWI absolut` | `2025-02-17` | Titik operasi ($0{,}00$) | 100,0 | 15 | 0 | 6 | 2 | 7 | 0,000 | 0,778 | 0,389 | 49,19 (28,6%) | $-0{,}115$ (80,04) |
-| `MNDWI absolut` | `2025-02-17` | Terbaik plateau ($-0{,}20$) | 100,0 | 15 | 4 | 2 | 3 | 6 | 0,667 | 0,667 | 0,667 | 103,87 (60,4%) | $-0{,}115$ (80,04) |
-| $\Delta\text{NDWI}$ | `2025-02-17` | Titik operasi ($0{,}05$) | 54,6 | 12 | 2 | 3 | 2 | 5 | 0,400 | 0,714 | 0,557 | 19,35 (11,3%) | $-0{,}125$ (39,77) |
-| $\Delta\text{NDWI}$ | `2025-02-17` | Terbaik plateau ($0{,}06$) | 54,6 | 12 | 2 | 3 | 1 | 6 | 0,400 | 0,857 | 0,629 | 18,27 (10,6%) | $-0{,}125$ (39,77) |
-| **$\Delta\text{MNDWI}$** | `2025-02-17` | **Titik operasi ($0{,}05$)** | **54,6** | **12** | **4** | **1** | **4** | **3** | **0,800** | **0,429** | **0,614** | **43,37 (25,2%)** | **0,045 (43,37)** |
-| **$\Delta\text{MNDWI}$** | `2025-02-17` | Terbaik plateau ($-0{,}32..-0{,}07$) | 54,6 | 12 | 5 | 0 | 5 | 2 | 1,000 | 0,286 | 0,643 | 62,85 (36,5%) | 0,045 (43,37) |
-| **$\Delta\text{MNDWI}$** | `2025-02-17` | Otsu bebas label ($0{,}045$) | 54,6 | 12 | 4 | 1 | 4 | 3 | 0,800 | 0,429 | 0,614 | 43,37 (25,2%) | 0,045 (43,37) |
-| $\Delta\text{MNDWI}$ | `2026-01-24` | Titik operasi ($0{,}05$) | 54,3 | 4 | 3 | 1 | 0 | 0 | 0,750 | — | — | 69,08 (40,2%) | 0,255 (47,66) |
+| Metode                           | Event          | Pengaturan Ambang                      |   Teramati (%) | $n$ Terukur |          TP |          FN |          FP |          TN |      *Recall* | *Specificity* | *Balanced Acc.* | Luas Air (ha / % AOI)   | Otsu (ha)               |
+| -------------------------------- | -------------- | -------------------------------------- | -------------: | ------------: | ----------: | ----------: | ----------: | ----------: | --------------: | --------------: | ----------------: | ----------------------- | ----------------------- |
+| `NDWI absolut`                 | `2025-02-17` | Titik operasi ($0{,}00$)             |          100,0 |            15 |           0 |           6 |           0 |           9 |           0,000 |           1,000 |             0,500 | 1,29 (0,7%)             | $-0{,}415$ (88,33)    |
+| `NDWI absolut`                 | `2025-02-17` | Terbaik plateau ($-0{,}45$)          |          100,0 |            15 |           4 |           2 |           2 |           7 |           0,667 |           0,778 |             0,722 | 101,89 (59,2%)          | $-0{,}415$ (88,33)    |
+| `MNDWI absolut`                | `2025-02-17` | Titik operasi ($0{,}00$)             |          100,0 |            15 |           0 |           6 |           2 |           7 |           0,000 |           0,778 |             0,389 | 49,19 (28,6%)           | $-0{,}115$ (80,04)    |
+| `MNDWI absolut`                | `2025-02-17` | Terbaik plateau ($-0{,}20$)          |          100,0 |            15 |           4 |           2 |           3 |           6 |           0,667 |           0,667 |             0,667 | 103,87 (60,4%)          | $-0{,}115$ (80,04)    |
+| $\Delta\text{NDWI}$            | `2025-02-17` | Titik operasi ($0{,}05$)             |           54,6 |            12 |           2 |           3 |           2 |           5 |           0,400 |           0,714 |             0,557 | 19,35 (11,3%)           | $-0{,}125$ (39,77)    |
+| $\Delta\text{NDWI}$            | `2025-02-17` | Terbaik plateau ($0{,}06$)           |           54,6 |            12 |           2 |           3 |           1 |           6 |           0,400 |           0,857 |             0,629 | 18,27 (10,6%)           | $-0{,}125$ (39,77)    |
+| **$\Delta\text{MNDWI}$** | `2025-02-17` | **Titik operasi ($0{,}05$)**   | **54,6** |  **12** | **4** | **1** | **4** | **3** | **0,800** | **0,429** |   **0,614** | **43,37 (25,2%)** | **0,045 (43,37)** |
+| **$\Delta\text{MNDWI}$** | `2025-02-17` | Terbaik plateau ($-0{,}32..-0{,}07$) |           54,6 |            12 |           5 |           0 |           5 |           2 |           1,000 |           0,286 |             0,643 | 62,85 (36,5%)           | 0,045 (43,37)           |
+| **$\Delta\text{MNDWI}$** | `2025-02-17` | Otsu bebas label ($0{,}045$)         |           54,6 |            12 |           4 |           1 |           4 |           3 |           0,800 |           0,429 |             0,614 | 43,37 (25,2%)           | 0,045 (43,37)           |
+| $\Delta\text{MNDWI}$           | `2026-01-24` | Titik operasi ($0{,}05$)             |           54,3 |             4 |           3 |           1 |           0 |           0 |           0,750 |              — |                — | 69,08 (40,2%)           | 0,255 (47,66)           |
 
 **Tabel 4.** Rincian nilai indeks spektral pada seluruh 15 blok validasi beserta sel klasifikasi $\Delta\text{MNDWI} > 0{,}05$ (`2025-02-17`).
 
-| Blok Validasi | Sumber | Label | `NDWI` Abs. | `MNDWI` Abs. | $\Delta\text{NDWI}$ | $\Delta\text{MNDWI}$ (2025) | Sel ($\tau=0{,}05$) | $\Delta\text{MNDWI}$ (2026) |
-|---|---|---|---:|---:|---:|---:|:---:|---:|
-| `Sawah Kontrak 1` | Survei awal 2025 | `inundated` | $-0{,}563$ | $-0{,}367$ | $-0{,}052$ | $0{,}058$ | **TP** | — |
-| `Sawah PU & Keprak` | Survei awal 2025 | `inundated` | $-0{,}415$ | $-0{,}197$ | — | — | — | — |
-| `Sawah Kontrak 2` | Survei awal 2025 | `inundated` | $-0{,}330$ | $-0{,}148$ | $0{,}114$ | $0{,}237$ | **TP** | $0{,}648$ |
-| `Lekukan Kali Tengah (P1)` | Wawancara 10 Des (*blind*) | `inundated` | $-0{,}443$ | $-0{,}170$ | $-0{,}195$ | $0{,}082$ | **TP** | $0{,}601$ |
-| `Koridor Jalan Selatan (P2)` | Wawancara 10 Des (*blind*) | `inundated` | $-0{,}324$ | $-0{,}029$ | $0{,}066$ | $0{,}366$ | **TP** | $0{,}108$ |
-| `Bantaran Kali Tenggara (P3)` | Wawancara 10 Des (*blind*) | `inundated` | $-0{,}534$ | $-0{,}288$ | $-0{,}330$ | $-0{,}061$ | **FN** | $0{,}011$ |
-| `Sawah Impres` *(luar AOI)* | Survei awal 2025 | `safe` | $-0{,}772$ | $-0{,}553$ | $-0{,}313$ | $-0{,}329$ | **TN** | — |
-| `Blok Utara Tengah (N1)` | Wawancara 6 Nov (peta) | `safe` | $-0{,}215$ | $0{,}099$ | $0{,}052$ | $0{,}103$ | **FP** | — |
-| `Blok Barat Laut (N2)` | Wawancara 6 Nov (peta) | `safe` | $-0{,}573$ | $-0{,}319$ | — | — | — | — |
-| `Blok Tengah Utara (N3)` | Wawancara 6 Nov (peta) | `safe` | $-0{,}223$ | $0{,}216$ | $0{,}188$ | $0{,}384$ | **FP** | $0{,}348$ |
-| `Blok Barat Tengah (N4)` | Wawancara 6 Nov (peta) | `safe` | $-0{,}468$ | $-0{,}234$ | $-0{,}470$ | $-0{,}371$ | **TN** | — |
-| `Blok Tengah Timur (N5)` | Wawancara 6 Nov (peta) | `safe` | $-0{,}482$ | $-0{,}217$ | — | — | — | $0{,}736$ |
-| `Blok Tengah Tenggara (N6)` | Wawancara 6 Nov (peta) | `safe` | $-0{,}459$ | $-0{,}200$ | $0{,}020$ | $0{,}188$ | **FP** | $0{,}522$ |
-| `Blok Barat Daya 1 (N7)` | Wawancara 6 Nov (peta) | `safe` | $-0{,}560$ | $-0{,}327$ | $-0{,}172$ | $0{,}099$ | **FP** | $-0{,}245$ |
-| `Blok Barat Daya 2 (N8)` | Wawancara 6 Nov (peta) | `safe` | $-0{,}610$ | $-0{,}402$ | $-0{,}298$ | $-0{,}041$ | **TN** | $-0{,}038$ |
+| Blok Validasi                   | Sumber                       | Label         | `NDWI` Abs. | `MNDWI` Abs. | $\Delta\text{NDWI}$ | $\Delta\text{MNDWI}$ (2025) | Sel ($\tau=0{,}05$) | $\Delta\text{MNDWI}$ (2026) |
+| ------------------------------- | ---------------------------- | ------------- | ------------: | -------------: | --------------------: | ----------------------------: | :-------------------: | ----------------------------: |
+| `Sawah Kontrak 1`             | Survei awal 2025             | `inundated` |  $-0{,}563$ |   $-0{,}367$ |          $-0{,}052$ |                   $0{,}058$ |     **TP**     |                            — |
+| `Sawah PU & Keprak`           | Survei awal 2025             | `inundated` |  $-0{,}415$ |   $-0{,}197$ |                    — |                            — |          —          |                            — |
+| `Sawah Kontrak 2`             | Survei awal 2025             | `inundated` |  $-0{,}330$ |   $-0{,}148$ |           $0{,}114$ |                   $0{,}237$ |     **TP**     |                   $0{,}648$ |
+| `Lekukan Kali Tengah (P1)`    | Wawancara 10 Des (*blind*) | `inundated` |  $-0{,}443$ |   $-0{,}170$ |          $-0{,}195$ |                   $0{,}082$ |     **TP**     |                   $0{,}601$ |
+| `Koridor Jalan Selatan (P2)`  | Wawancara 10 Des (*blind*) | `inundated` |  $-0{,}324$ |   $-0{,}029$ |           $0{,}066$ |                   $0{,}366$ |     **TP**     |                   $0{,}108$ |
+| `Bantaran Kali Tenggara (P3)` | Wawancara 10 Des (*blind*) | `inundated` |  $-0{,}534$ |   $-0{,}288$ |          $-0{,}330$ |                  $-0{,}061$ |     **FN**     |                   $0{,}011$ |
+| `Sawah Impres` *(luar AOI)* | Survei awal 2025             | `safe`      |  $-0{,}772$ |   $-0{,}553$ |          $-0{,}313$ |                  $-0{,}329$ |     **TN**     |                            — |
+| `Blok Utara Tengah (N1)`      | Wawancara 6 Nov (peta)       | `safe`      |  $-0{,}215$ |    $0{,}099$ |           $0{,}052$ |                   $0{,}103$ |     **FP**     |                            — |
+| `Blok Barat Laut (N2)`        | Wawancara 6 Nov (peta)       | `safe`      |  $-0{,}573$ |   $-0{,}319$ |                    — |                            — |          —          |                            — |
+| `Blok Tengah Utara (N3)`      | Wawancara 6 Nov (peta)       | `safe`      |  $-0{,}223$ |    $0{,}216$ |           $0{,}188$ |                   $0{,}384$ |     **FP**     |                   $0{,}348$ |
+| `Blok Barat Tengah (N4)`      | Wawancara 6 Nov (peta)       | `safe`      |  $-0{,}468$ |   $-0{,}234$ |          $-0{,}470$ |                  $-0{,}371$ |     **TN**     |                            — |
+| `Blok Tengah Timur (N5)`      | Wawancara 6 Nov (peta)       | `safe`      |  $-0{,}482$ |   $-0{,}217$ |                    — |                            — |          —          |                   $0{,}736$ |
+| `Blok Tengah Tenggara (N6)`   | Wawancara 6 Nov (peta)       | `safe`      |  $-0{,}459$ |   $-0{,}200$ |           $0{,}020$ |                   $0{,}188$ |     **FP**     |                   $0{,}522$ |
+| `Blok Barat Daya 1 (N7)`      | Wawancara 6 Nov (peta)       | `safe`      |  $-0{,}560$ |   $-0{,}327$ |          $-0{,}172$ |                   $0{,}099$ |     **FP**     |                  $-0{,}245$ |
+| `Blok Barat Daya 2 (N8)`      | Wawancara 6 Nov (peta)       | `safe`      |  $-0{,}610$ |   $-0{,}402$ |          $-0{,}298$ |                  $-0{,}041$ |     **TN**     |                  $-0{,}038$ |
 
 ![Sapuan ambang dan sebaran Delta MNDWI per blok validasi](figures/fig3_threshold_sweep_and_otsu.png)
 *Gambar 3. (a) Kurva sapuan ambang $\Delta\text{MNDWI}$ pada 12 blok teramati (`2025-02-17`) beserta titik operasi `0,05` dan Otsu `0,045`, serta (b) nilai $\Delta\text{MNDWI}$ per blok validasi.*
 
 Menjawab **RQ2**, **Tabel 3** dan **Tabel 4** memperlihatkan tiga pola empiris penting:
+
 1. **Kegagalan indeks absolut pada ambang baku (`0,00`):** Sepuluh hari setelah hujan (`2025-02-22..2025-03-04`), seluruh enam blok tergenang memiliki nilai `NDWI absolut` antara $-0{,}563$ hingga $-0{,}324$ dan `MNDWI absolut` antara $-0{,}367$ hingga $-0{,}029$. Akibatnya, baik `NDWI > 0,00` maupun `MNDWI > 0,00` menghasilkan **`Recall = 0,000`** (`TP = 0`). Menggeser ambang absolut ke rentang negatif terbaik ($-0{,}45$ pada `NDWI` dan $-0{,}20$ pada `MNDWI`, sebagaimana pola ambang negatif lahan basah yang ditemukan Pena-Regueiro dkk. [14]) justru menandai **59,2%–60,4% seluruh AOI** ($101{,}89\text{--}103{,}87\text{ ha}$) sebagai air, yang tidak realistis untuk peta prioritas lapangan.
 2. **Keunggulan relatif $\Delta\text{MNDWI}$ dan konvergensi Otsu:** Penggunaan selisih multitemporal $\Delta\text{MNDWI}$ pada ambang operasi `0,05` meningkatkan *Recall* menjadi **`0,800`** (`4/5` blok tergenang teramati terdeteksi, termasuk dua blok *blind* baru `P1 = +0,082` dan `P2 = +0,366`) dengan luas anomali lebih terkendali (`43,37 ha` atau 25,2% AOI), mengungguli $\Delta\text{NDWI}$ pada ambang yang sama (`Recall = 0,400`; `Balanced Acc. = 0,557`). Menariknya, metode Otsu bebas label pada histogram $\Delta\text{MNDWI}$ menghasilkan ambang **`0,045`** yang hampir berimpit dengan titik operasi `0,05` dan menghasilkan matriks serta luas yang persis sama (`43,37 ha`). Namun, sebagaimana terlihat pada jendela `2026-01-24` (Otsu melompat ke `0,255`) dan sifat histogram unimodal berekor positif, Otsu hanya sah dipakai sebagai pembanding independen dan tidak layak dijadikan penentu ambang tunggal lintas jendela.
 3. **Bedah kesalahan (*trade-off* spektral) pada 12 blok teramati:** Penambahan blok aman warga (`N1..N8`) menyingkap penurunan *Balanced Accuracy* dari angka semu `1,00` (ketika baru diuji pada 3 titik awal) menjadi angka yang lebih realistis **`0,614` (`Specificity = 0,429`)**. Empat blok aman menghasilkan *False Positive*: `N1` (`+0,103`), `N3` (`+0,384`), `N6` (`+0,188`), dan `N7` (`+0,099`). Nilai MNDWI absolut pada `N1` (`+0,099`) dan `N3` (`+0,216`) bahkan sudah bernilai positif kuat akibat genangan irigasi/olah tanah normal yang memang menyerupai banjir secara spektral—mengonfirmasi temuan Goffi dkk. [7] mengenai penurunan performa indeks air pada petak sawah irigasi. Di sisi lain, satu-satunya *False Negative* (`P3 = -0,061` pada 2025 dan `+0,011` pada 2026) terletak tepat di bawah kanopi pepohonan bantaran Kali Cigadung (terlihat jelas pada citra resolusi tinggi wawancara 10 Desember), sehingga reflektan daun menutupi air di bawah kanopi pada sensor optik Sentinel-2.
@@ -252,25 +267,25 @@ Hasil uji komparatif operator morfologi pada geometri sintetis (kanal berkelok s
 
 **Tabel 5.** Retensi (%) per kelas geometri sintetis pada skala grid 10 m (`src/evaluate_morphology.py` / `src/reproduce.py`).
 
-| Operator Morfologi | Retensi Kanal 1 px (%) | Retensi Pematang (%) | Retensi Blok *Noise* (%) | Retensi Badan Air (%) | Total Piksel Tersisa (%) |
-|---|---:|---:|---:|---:|---:|
-| `circular r=1` | **0,0** | 0,0 | 75,0 | 99,0 | 80,3 |
-| `circular r=2` | **0,0** | 0,0 | 0,0 | 97,0 | 68,3 |
-| `small objects >= 12 px` | 100,0 | 0,0 | **100,0** | 100,0 | 94,5 |
-| `path len=9` | 50,9 | 0,0 | 0,0 | 100,0 | 75,5 |
-| `path len=15` | 35,1 | 0,0 | 0,0 | 100,0 | 73,9 |
-| `preserve len=15` | **100,0** | **0,0** | **0,0** | **100,0** | 80,5 |
-| **`clean len=15` (diusulkan)** | **100,0** | **0,0** | **0,0** | **100,0** | **80,5** |
+| Operator Morfologi                     | Retensi Kanal 1 px (%) | Retensi Pematang (%) | Retensi Blok *Noise* (%) | Retensi Badan Air (%) | Total Piksel Tersisa (%) |
+| -------------------------------------- | ---------------------: | -------------------: | -------------------------: | --------------------: | -----------------------: |
+| `circular r=1`                       |          **0,0** |                  0,0 |                       75,0 |                  99,0 |                     80,3 |
+| `circular r=2`                       |          **0,0** |                  0,0 |                        0,0 |                  97,0 |                     68,3 |
+| `small objects >= 12 px`             |                  100,0 |                  0,0 |            **100,0** |                 100,0 |                     94,5 |
+| `path len=9`                         |                   50,9 |                  0,0 |                        0,0 |                 100,0 |                     75,5 |
+| `path len=15`                        |                   35,1 |                  0,0 |                        0,0 |                 100,0 |                     73,9 |
+| `preserve len=15`                    |        **100,0** |        **0,0** |              **0,0** |       **100,0** |                     80,5 |
+| **`clean len=15` (diusulkan)** |        **100,0** |        **0,0** |              **0,0** |       **100,0** |           **80,5** |
 
 **Tabel 6.** Dampak operator morfologi terhadap luas masker nyata (`2025-02-17`, $\Delta\text{MNDWI} > 0{,}05$).
 
-| Operator Morfologi | Luas Air Nyata (ha) | Persentase Tersisa (%) | Perilaku Spasial Utama |
-|---|---:|---:|---|
-| `none (raw)` | 43,37 | 100,0 | Menyisakan bintik terisolasi dan celah kecil |
-| `circular r=1` | 46,20 | 106,5 | Memuai ke tepi masker awan karena operasi fokal tanpa pemulihan masker |
-| `circular r=2` | 48,43 | 111,7 | Memuai ke tepi masker dan menghapus fitur garis sempit |
-| `path len=15` (polos) | 81,50 | 187,9 | Meluas drastis bila tidak dikembalikan ke batas valid piksel awal |
-| **`clean len=15` (diusulkan)** | **43,16** | **99,5** | **Membersihkan bintik *noise*, mengisi lubang 1 piksel, dan menjaga batas masker** |
+| Operator Morfologi                     | Luas Air Nyata (ha) | Persentase Tersisa (%) | Perilaku Spasial Utama                                                                     |
+| -------------------------------------- | ------------------: | ---------------------: | ------------------------------------------------------------------------------------------ |
+| `none (raw)`                         |               43,37 |                  100,0 | Menyisakan bintik terisolasi dan celah kecil                                               |
+| `circular r=1`                       |               46,20 |                  106,5 | Memuai ke tepi masker awan karena operasi fokal tanpa pemulihan masker                     |
+| `circular r=2`                       |               48,43 |                  111,7 | Memuai ke tepi masker dan menghapus fitur garis sempit                                     |
+| `path len=15` (polos)                |               81,50 |                  187,9 | Meluas drastis bila tidak dikembalikan ke batas valid piksel awal                          |
+| **`clean len=15` (diusulkan)** |     **43,16** |         **99,5** | **Membersihkan bintik *noise*, mengisi lubang 1 piksel, dan menjaga batas masker** |
 
 ![Perbandingan visual morfologi sintetis dan nyata beserta retensi per kelas](figures/fig4_morphology_comparison.png)
 *Gambar 4. Perbandingan visual morfologi pada geometri sintetis (a–c), citra nyata `2025-02-17` (d–e), dan grafik retensi per kelas geometri sintetis (f).*
@@ -283,25 +298,25 @@ Hasil kontrol *null-model* pada 17 jendela tenang 16-hari sepanjang Maret–Nove
 
 **Tabel 7.** Ringkasan sebaran luas kontrol *null-model* (17 jendela 16-hari, 14 jendela terpakai $\ge 90\%$ cakupan referensi) dan perbandingan urutan komposit.
 
-| Ukuran Kontrol | *Index-of-Median* | *Median-of-Index* | Keterangan |
-|---|---:|---:|---|
-| Jumlah jendela layak / total | 14 / 17 | 14 / 17 | Jendela 17 Mar, 2 Apr, 12 Nov gugur cakupan |
-| Median jendela tenang | 17,86 ha | 15,70 ha | Lantai kebasahan normal terhadap ref. Nov–Des 2024 |
-| Persentil ke-90 (*p90*) jendela tenang | **64,41 ha** | — | Batas klaim signifikansi musiman |
-| Maksimum jendela tenang | **88,68 ha** | **87,92 ha** | Terjadi pada `2025-08-08` (masa olah tanah tanam kedua) |
-| Jendela banjir `2025-02-17` | **43,37 ha** | **43,69 ha** | **Peringkat 10 dari 14 jendela tenang ($< p90$)** |
-| Selisih rata-rata / maks antar-urutan | **1,31 ha** | maks **3,53 ha** | Urutan komposit bukan penyebab nilai tinggi |
+| Ukuran Kontrol                           | *Index-of-Median* |    *Median-of-Index* | Keterangan                                                |
+| ---------------------------------------- | ------------------: | ---------------------: | --------------------------------------------------------- |
+| Jumlah jendela layak / total             |             14 / 17 |                14 / 17 | Jendela 17 Mar, 2 Apr, 12 Nov gugur cakupan               |
+| Median jendela tenang                    |            17,86 ha |               15,70 ha | Lantai kebasahan normal terhadap ref. Nov–Des 2024       |
+| Persentil ke-90 (*p90*) jendela tenang |  **64,41 ha** |                     — | Batas klaim signifikansi musiman                          |
+| Maksimum jendela tenang                  |  **88,68 ha** |     **87,92 ha** | Terjadi pada `2025-08-08` (masa olah tanah tanam kedua) |
+| Jendela banjir `2025-02-17`            |  **43,37 ha** |     **43,69 ha** | **Peringkat 10 dari 14 jendela tenang ($< p90$)** |
+| Selisih rata-rata / maks antar-urutan    |   **1,31 ha** | maks **3,53 ha** | Urutan komposit bukan penyebab nilai tinggi               |
 
 **Tabel 8.** Analisis sensitivitas ambang $\Delta\text{MNDWI}$ pada rentang $0{,}03\text{--}0{,}10$ (`2025-02-17`, $n=12$).
 
-| Ambang ($\tau$) | TP | FN | FP | TN | *Recall* | *Specificity* | *Balanced Acc.* | Luas Air (ha / % AOI) |
-|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 0,03 | 4 | 1 | 4 | 3 | 0,800 | 0,429 | 0,614 | 46,93 (27,3%) |
-| 0,04 | 4 | 1 | 4 | 3 | 0,800 | 0,429 | 0,614 | 45,22 (26,3%) |
-| **0,05** | **4** | **1** | **4** | **3** | **0,800** | **0,429** | **0,614** | **43,37 (25,2%)** |
-| 0,06 | 3 | 2 | 4 | 3 | 0,600 | 0,429 | 0,514 | 41,81 (24,3%) |
-| 0,08 | 3 | 2 | 4 | 3 | 0,600 | 0,429 | 0,514 | 38,87 (22,6%) |
-| 0,10 | 2 | 3 | 3 | 4 | 0,400 | 0,571 | 0,486 | 36,31 (21,1%) |
+| Ambang ($\tau$) |          TP |          FN |          FP |          TN |      *Recall* | *Specificity* | *Balanced Acc.* | Luas Air (ha / % AOI)   |
+| ----------------: | ----------: | ----------: | ----------: | ----------: | --------------: | --------------: | ----------------: | ----------------------- |
+|              0,03 |           4 |           1 |           4 |           3 |           0,800 |           0,429 |             0,614 | 46,93 (27,3%)           |
+|              0,04 |           4 |           1 |           4 |           3 |           0,800 |           0,429 |             0,614 | 45,22 (26,3%)           |
+|    **0,05** | **4** | **1** | **4** | **3** | **0,800** | **0,429** |   **0,614** | **43,37 (25,2%)** |
+|              0,06 |           3 |           2 |           4 |           3 |           0,600 |           0,429 |             0,514 | 41,81 (24,3%)           |
+|              0,08 |           3 |           2 |           4 |           3 |           0,600 |           0,429 |             0,514 | 38,87 (22,6%)           |
+|              0,10 |           2 |           3 |           3 |           4 |           0,400 |           0,571 |             0,486 | 36,31 (21,1%)           |
 
 ![Distribusi luas kontrol null-model 2025 versus jendela banjir](figures/fig5_null_model_control.png)
 *Gambar 5. Kontrol null-model pada 14 jendela tenang 16-hari sepanjang Maret–November 2025 dibandingkan dengan luas jendela banjir `2025-02-17` (`43,37 ha`) dan batas `p90` (`64,41 ha`).*
@@ -309,6 +324,7 @@ Hasil kontrol *null-model* pada 17 jendela tenang 16-hari sepanjang Maret–Nove
 Menjawab bagian kedua **RQ3**, **Tabel 7** dan **Gambar 5** menyingkap temuan pembatas yang paling krusial: kendati `43,37 ha` lebih tinggi daripada median jendela tenang (`17,86 ha`), angka tersebut hanya berada di **peringkat 10 dari 14 jendela tenang** dan **gagal melampaui batas `p90` (`64,41 ha`)**, bahkan jauh di bawah puncak Agustus 2025 sebesar **`88,68 ha`**. Puncak Agustus tersebut bukan kesalahan algoritma, melainkan periode olah tanah (*land preparation*) musim tanam kedua ketika petak sawah dibajak dan digenangi secara terencana sehingga memiliki nilai MNDWI lebih tinggi dibandingkan referensi vegetatif November–Desember 2024. Uji urutan komposit membuktikan bahwa *index-of-median* dan *median-of-index* hanya berselisih `1,31 ha` rata-rata dan menghasilkan peringkat yang sama. Sementara itu, **Tabel 8** menunjukkan kesimpulan stabil di rentang $\tau \in [0{,}03, 0{,}05]$ (`Balanced Acc. = 0,614`) dan turun tajam saat $\tau \ge 0{,}06$ akibat jatuhnya `Sawah Kontrak 1` (`+0,058`) ke kelas *False Negative*.
 
 Berdasarkan seluruh temuan tersebut, terdapat empat batasan jujur yang harus ditegaskan:
+
 1. **Klaim luas spasial terbatas:** Nilai `43,37 ha` hanya boleh dinyatakan sebagai **anomali kebasahan relatif terhadap November–Desember 2024**, bukan sebagai luas banjir definitif, karena tidak terpisahkan dari sinyal olah tanah musiman.
 2. **Ketiadaan pengamatan puncak (`t1`) dan referensi sefase:** Seluruh puncak banjir tertutup awan, sedangkan referensi ideal (Februari tahun lain) tidak tersedia karena Januari–Februari selalu tertutup awan di AOI ini.
 3. **Keterbatasan sampel validasi (Gerbang V1 sebagian):** Dari target minimal $\ge 10$ kontrol negatif ber-nilai di dalam AOI, hanya 6 kontrol negatif dalam AOI (ditambah 1 kontrol di luar AOI) yang teramati bebas awan pada irisan `2025-02-17`, dengan 8 titik `N1..N8` berasal dari verifikasi korektif peta 6 November (bukan *blind*), sehingga metrik klasifikasi bukanlah sampel acak berstrata dan dilaporkan tanpa interval kepercayaan.
@@ -320,29 +336,29 @@ Sebagai langkah eksplorasi awal menuju Fase 2 untuk menguji apakah kombinasi fit
 
 **Tabel 9.** Perbandingan uji pendahuluan Fase 1 vs Fase 2 (*Machine Learning* multi-band) pada `2025-02-17` (`t2`, $n=12$ blok teramati, evaluasi mayoritas piksel per blok).
 
-| Metode | TP / FN / FP / TN | *Recall* | *Specificity* | *Balanced Acc.* | Luas Mentah (ha) | Luas Bersih (ha) |
-|---|---|---:|---:|---:|---:|---:|
-| Fase 1 ($\Delta\text{MNDWI} > 0{,}05$) | 3 / 2 / 4 / 3 | 0,600 | 0,429 | **0,514** | 43,37 | 43,71 |
-| Fase 2 *K-Means* ($k=4$, *unsupervised*) | 2 / 3 / 3 / 4 | 0,400 | **0,571** | 0,486 | 43,61 | 44,73 |
-| Fase 2 *Decision Tree* (CART, LOPO-CV) | 3 / 2 / 5 / 2 | 0,600 | 0,286 | 0,443 | 55,05 | 62,55 |
-| Fase 2 *Random Forest* (50 pohon, LOPO-CV) | 2 / 3 / 7 / 0 | 0,400 | 0,000 | 0,200 | 50,38 | 54,79 |
+| Metode                                         | TP / FN / FP / TN | *Recall* | *Specificity* | *Balanced Acc.* | Luas Mentah (ha) | Luas Bersih (ha) |
+| ---------------------------------------------- | ----------------- | ---------: | --------------: | ----------------: | ---------------: | ---------------: |
+| Fase 1 ($\Delta\text{MNDWI} > 0{,}05$)       | 3 / 2 / 4 / 3     |      0,600 |           0,429 |   **0,514** |            43,37 |            43,71 |
+| Fase 2 *K-Means* ($k=4$, *unsupervised*) | 2 / 3 / 3 / 4     |      0,400 | **0,571** |             0,486 |            43,61 |            44,73 |
+| Fase 2 *Decision Tree* (CART, LOPO-CV)       | 3 / 2 / 5 / 2     |      0,600 |           0,286 |             0,443 |            55,05 |            62,55 |
+| Fase 2 *Random Forest* (50 pohon, LOPO-CV)   | 2 / 3 / 7 / 0     |      0,400 |           0,000 |             0,200 |            50,38 |            54,79 |
 
 Hasil pada **Tabel 9** dan **Tabel 10** menunjukkan dua temuan penting yang selaras dengan analisis Fase 1. Pertama, *feature importance* dari *Random Forest* (**Tabel 10**) menempatkan $\Delta\text{MNDWI}$ sebagai fitur paling berpengaruh (`22,01`), diikuti band `B12` (`18,96`), `B2` (`18,94`), dan `B11` (`18,12`), yang mengonfirmasi relevansi selisih indeks SWIR sebagai sinyal utama. Kedua, dengan hanya 12 blok validasi teramati untuk 10 fitur, model *supervised* berbasis pohon mengalami *overfitting* pada LOPO-CV (*Balanced Accuracy* turun menjadi `0,443` pada CART dan `0,200` pada *Random Forest* dengan *Specificity* `0,000`) serta memperlebar estimasi luas genangan bersih menjadi `54,79–62,55 ha` (**Gambar 6b**). Sebaliknya, *K-Means* tanpa label menjaga luas bersih pada `44,73 ha` dengan *Specificity* tertinggi (`0,571`) (**Gambar 6c**), mendekati kestabilan dan pola spasial metode PCD klasik Fase 1 (`43,71 ha`, **Gambar 6a** dan **Gambar 7**). Dengan demikian, pada kondisi data lapangan saat ini, peta Fase 1 dan *K-Means* tetap lebih layak digunakan sebagai acuan pemeriksaan petak bagi petani daripada model *supervised* yang belum didukung jumlah sampel lapangan memadai.
 
 **Tabel 10.** Peringkat *feature importance* dari model *Random Forest* (50 pohon) pada 10 fitur spektral & indeks (`2025-02-17`, `t2`).
 
-| Peringkat | Fitur | *Importance* | Keterangan |
-|---:|---|---:|---|
-| 1 | `delta_MNDWI` | **22,0057** | Selisih MNDWI kejadian vs referensi (fitur paling dominan) |
-| 2 | `B12` | 18,9589 | *Short-Wave Infrared 2* (SWIR2, sensitif kelembapan tanah/air) |
-| 3 | `B2` | 18,9421 | Band Biru (*Blue*) |
-| 4 | `B11` | 18,1169 | *Short-Wave Infrared 1* (SWIR1) |
-| 5 | `B4` | 16,6976 | Band Merah (*Red*) |
-| 6 | `B8` | 16,0308 | *Near-Infrared* (NIR) |
-| 7 | `B3` | 15,8303 | Band Hijau (*Green*) |
-| 8 | `NDWI` | 14,7345 | Indeks air berbasis Hijau–NIR |
-| 9 | `NDVI` | 12,0644 | Indeks vegetasi kanopi padi |
-| 10 | `MNDWI` | 11,5055 | MNDWI absolut pada jendela kejadian |
+| Peringkat | Fitur           |    *Importance* | Keterangan                                                       |
+| --------: | --------------- | ----------------: | ---------------------------------------------------------------- |
+|         1 | `delta_MNDWI` | **22,0057** | Selisih MNDWI kejadian vs referensi (fitur paling dominan)       |
+|         2 | `B12`         |           18,9589 | *Short-Wave Infrared 2* (SWIR2, sensitif kelembapan tanah/air) |
+|         3 | `B2`          |           18,9421 | Band Biru (*Blue*)                                             |
+|         4 | `B11`         |           18,1169 | *Short-Wave Infrared 1* (SWIR1)                                |
+|         5 | `B4`          |           16,6976 | Band Merah (*Red*)                                             |
+|         6 | `B8`          |           16,0308 | *Near-Infrared* (NIR)                                          |
+|         7 | `B3`          |           15,8303 | Band Hijau (*Green*)                                           |
+|         8 | `NDWI`        |           14,7345 | Indeks air berbasis Hijau–NIR                                   |
+|         9 | `NDVI`        |           12,0644 | Indeks vegetasi kanopi padi                                      |
+|        10 | `MNDWI`       |           11,5055 | MNDWI absolut pada jendela kejadian                              |
 
 ![Peta interaktif Fase 1 Delta MNDWI](figures/fig6a_peta_fase1_mndwi.jpg)
 *Gambar 6a. Tangkapan layar peta interaktif Fase 1 ($\Delta\text{MNDWI} > 0{,}05$ + morfologi `clean len=15`, oranye, luas bersih `43,71 ha`) beserta 15 titik pantau.*

@@ -17,6 +17,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import ee
 import folium
 import pandas as pd
 import streamlit as st
@@ -27,6 +28,7 @@ import config
 import indices
 import morphology
 import null_model
+import phase2_ml as p2
 import runs
 import sentinel
 
@@ -1119,6 +1121,180 @@ def render_manage_points(params):
                     st.rerun()
 
 
+def render_phase2_ml(result):
+    """Tab Fase 2: Perbandingan Machine Learning multi-band (K-Means, CART, Random Forest)."""
+    st.subheader("Fase 2 (v3) — Klasifikasi Multi-Band Machine Learning")
+    st.caption(
+        "Menggabungkan 10 fitur (B2, B3, B4, B8, B11, B12, MNDWI, NDWI, NDVI, delta_MNDWI) "
+        "dengan K-Means (unsupervised) serta Decision Tree & Random Forest (evaluasi LOPO-CV), "
+        "lalu dibersihkan dengan morphology.clean(len=15)."
+    )
+
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        n_clusters = st.slider("Jumlah klaster K-Means (k)", 2, 5, 4, key="p2_k")
+    with col2:
+        n_trees = st.slider("Jumlah pohon Random Forest", 10, 100, 50, step=10, key="p2_trees")
+    with col3:
+        regularized = st.checkbox(
+            "Regularisasi pohon (maxNodes=4, minLeaf=10)",
+            value=False, key="p2_reg",
+            help="Membatasi kedalaman pohon untuk mengurangi overfitting pada jumlah sampel terbatas.",
+        )
+
+    event_name = result.get("event")
+    if not event_name:
+        st.info("Pilih mode Kejadian (bukan jendela bebas) untuk menjalankan evaluasi LOPO-CV Fase 2.")
+        return
+
+    if st.button("Jalankan Fase 2 (ML)", type="primary", key="run_p2_btn"):
+        with st.spinner("Menjalankan K-Means, CART, & Random Forest (LOPO-CV) di Earth Engine..."):
+            geom = sentinel.aoi()
+            ev_start, ev_end = result["event_start"], result["event_end"]
+            base_start, base_end = result["base_start"], result["base_end"]
+
+            ev_comp = sentinel.composite(ev_start, ev_end, geom=geom)
+            base_comp = sentinel.composite(base_start, base_end, geom=geom)
+            features = p2.build_feature_stack(ev_comp, base_comp)
+
+            ev_u = sentinel.composite(ev_start, ev_end, geom=geom, clip=False)
+            base_u = sentinel.composite(base_start, base_end, geom=geom, clip=False)
+            feat_u = p2.build_feature_stack(ev_u, base_u)
+
+            f1_raw = features.select("delta_MNDWI").gt(config.CALIBRATED_DELTA_THRESHOLD)
+            f1_clean = morphology.clean(f1_raw, length=15)
+            f1_m, _ = p2._score_binary_mask(
+                feat_u.select("delta_MNDWI").gt(config.CALIBRATED_DELTA_THRESHOLD), event_name
+            )
+
+            km_raw, _, wet_ids = p2.run_kmeans(features, geom, n_clusters=n_clusters)
+            km_clean = morphology.clean(km_raw, length=15)
+            training = features.sample(region=geom, scale=10, numPixels=2000, seed=42, geometries=False)
+            km_u = feat_u.cluster(ee.Clusterer.wekaKMeans(n_clusters).train(training, p2.FEATURE_BANDS))
+            km_mask_u = ee.Image.constant(0)
+            for cid in wet_ids:
+                km_mask_u = km_mask_u.Or(km_u.eq(cid))
+            km_m, _ = p2._score_binary_mask(km_mask_u, event_name)
+
+            plot_samples, _ = p2._labeled_samples(feat_u, event_name)
+            if regularized:
+                cart_fn = lambda: ee.Classifier.smileCart(maxNodes=4, minLeafPopulation=10)
+                rf_fn = lambda: ee.Classifier.smileRandomForest(
+                    numberOfTrees=n_trees, maxNodes=4, minLeafPopulation=10, seed=42
+                )
+            else:
+                cart_fn = lambda: ee.Classifier.smileCart()
+                rf_fn = lambda: ee.Classifier.smileRandomForest(numberOfTrees=n_trees, seed=42)
+
+            cart_m, _ = p2.run_supervised_lopo(feat_u, plot_samples, cart_fn, "CART")
+            rf_m, _ = p2.run_supervised_lopo(feat_u, plot_samples, rf_fn, "Random Forest")
+
+            cart_raw, _ = p2.train_full_classifier(features, plot_samples, cart_fn)
+            cart_clean = morphology.clean(cart_raw, length=15)
+
+            rf_raw, rf_clf = p2.train_full_classifier(features, plot_samples, rf_fn)
+            rf_clean = morphology.clean(rf_raw, length=15)
+
+            rows = [
+                {
+                    "Metode": "Fase 1 (delta MNDWI > 0.05)",
+                    "TP/FN/FP/TN": "%d/%d/%d/%d" % (f1_m["tp"], f1_m["fn"], f1_m["fp"], f1_m["tn"]),
+                    "Recall": round(f1_m["recall"] or 0.0, 3),
+                    "Specificity": round(f1_m["specificity"] or 0.0, 3),
+                    "Balanced Acc": round(f1_m["balanced"] or 0.0, 3),
+                    "Luas Mentah (ha)": round(p2._area_ha(f1_raw.selfMask(), geom), 2),
+                    "Luas Bersih (ha)": round(p2._area_ha(f1_clean.selfMask(), geom), 2),
+                },
+                {
+                    "Metode": "Fase 2 K-Means (k=%d)" % n_clusters,
+                    "TP/FN/FP/TN": "%d/%d/%d/%d" % (km_m["tp"], km_m["fn"], km_m["fp"], km_m["tn"]),
+                    "Recall": round(km_m["recall"] or 0.0, 3),
+                    "Specificity": round(km_m["specificity"] or 0.0, 3),
+                    "Balanced Acc": round(km_m["balanced"] or 0.0, 3),
+                    "Luas Mentah (ha)": round(p2._area_ha(km_raw.selfMask(), geom), 2),
+                    "Luas Bersih (ha)": round(p2._area_ha(km_clean.selfMask(), geom), 2),
+                },
+                {
+                    "Metode": "Fase 2 Decision Tree (CART)",
+                    "TP/FN/FP/TN": "%d/%d/%d/%d" % (cart_m["tp"], cart_m["fn"], cart_m["fp"], cart_m["tn"]),
+                    "Recall": round(cart_m["recall"] or 0.0, 3),
+                    "Specificity": round(cart_m["specificity"] or 0.0, 3),
+                    "Balanced Acc": round(cart_m["balanced"] or 0.0, 3),
+                    "Luas Mentah (ha)": round(p2._area_ha(cart_raw.selfMask(), geom), 2),
+                    "Luas Bersih (ha)": round(p2._area_ha(cart_clean.selfMask(), geom), 2),
+                },
+                {
+                    "Metode": "Fase 2 Random Forest (%d trees)" % n_trees,
+                    "TP/FN/FP/TN": "%d/%d/%d/%d" % (rf_m["tp"], rf_m["fn"], rf_m["fp"], rf_m["tn"]),
+                    "Recall": round(rf_m["recall"] or 0.0, 3),
+                    "Specificity": round(rf_m["specificity"] or 0.0, 3),
+                    "Balanced Acc": round(rf_m["balanced"] or 0.0, 3),
+                    "Luas Mentah (ha)": round(p2._area_ha(rf_raw.selfMask(), geom), 2),
+                    "Luas Bersih (ha)": round(p2._area_ha(rf_clean.selfMask(), geom), 2),
+                },
+            ]
+
+            imp_dict = rf_clf.explain().get("importance").getInfo() or {}
+            imp_df = pd.DataFrame(
+                sorted(imp_dict.items(), key=lambda kv: kv[1], reverse=True),
+                columns=["Fitur", "Importance"],
+            )
+
+            st.session_state["phase2_result"] = {
+                "event": event_name,
+                "rows": rows,
+                "imp_df": imp_df,
+                "tiles": {
+                    "Fase 1: Delta MNDWI > 0.05 (Oranye)": p2._tile_url(f1_clean.selfMask(), {"palette": ["f77f00"]}),
+                    "Fase 2: K-Means + Morfologi (Biru)": p2._tile_url(km_clean.selfMask(), {"palette": ["3a86ff"]}),
+                    "Fase 2: Random Forest + Morfologi (Merah)": p2._tile_url(rf_clean.selfMask(), {"palette": ["d90429"]}),
+                },
+            }
+
+    p2_res = st.session_state.get("phase2_result")
+    if p2_res is None:
+        st.info("Tekan **Jalankan Fase 2 (ML)** untuk menghitung perbandingan model pada kejadian ini.")
+        return
+
+    st.dataframe(pd.DataFrame(p2_res["rows"]), use_container_width=True, hide_index=True)
+
+    col_map, col_imp = st.columns([1.4, 1.0])
+    with col_map:
+        st.markdown("**Peta Perbandingan Fase 1 vs Fase 2**")
+        lats = [p[1] for p in config.AOI_RING]
+        lons = [p[0] for p in config.AOI_RING]
+        fmap = folium.Map(location=[(min(lats) + max(lats)) / 2, (min(lons) + max(lons)) / 2],
+                          zoom_start=15, tiles=None, control_scale=True)
+        folium.TileLayer(
+            tiles=("https://server.arcgisonline.com/ArcGIS/rest/services/"
+                   "World_Imagery/MapServer/tile/{z}/{y}/{x}"),
+            attr="Esri, Maxar, Earthstar Geographics",
+            name="Satelit (Esri)", overlay=False, control=True,
+        ).add_to(fmap)
+        folium.TileLayer("OpenStreetMap", name="Jalan (OSM)", overlay=False, control=True).add_to(fmap)
+        for layer_name, tile_url in p2_res["tiles"].items():
+            folium.raster_layers.TileLayer(
+                tiles=tile_url, attr="Google Earth Engine",
+                name=layer_name, overlay=True, control=True,
+                show=("Random Forest" in layer_name), opacity=0.8,
+            ).add_to(fmap)
+        folium.Polygon([(p[1], p[0]) for p in config.AOI_RING],
+                       color="#1d3557", weight=2, fill=False, name="AOI").add_to(fmap)
+        for name, spec in config.VALIDATION_POINTS.items():
+            lbl = config.label_for(name, p2_res["event"])
+            col = "#d90429" if lbl == "inundated" else ("#2b8a3e" if lbl == "safe" else "#6c757d")
+            folium.CircleMarker([spec["lonlat"][1], spec["lonlat"][0]], radius=5,
+                                color="#111111", weight=1, fill=True, fill_color=col,
+                                fill_opacity=0.95, tooltip=name).add_to(fmap)
+        folium.LayerControl().add_to(fmap)
+        st_folium(fmap, height=460, use_container_width=True, key="phase2_map")
+
+    with col_imp:
+        st.markdown("**Feature Importance (Random Forest)**")
+        st.bar_chart(p2_res["imp_df"].set_index("Fitur"))
+        st.dataframe(p2_res["imp_df"], use_container_width=True, hide_index=True)
+
+
 def main():
     boot()
     params, run = sidebar()
@@ -1158,7 +1334,7 @@ def main():
 
     ok = render_status(result)
     tabs = st.tabs(["Titik validasi", "Peta", "Kalibrasi ambang",
-                    "Morfologi", "Cakupan", "Simpan", "Kelola titik (blind)"])
+                    "Morfologi", "Fase 2 (ML)", "Cakupan", "Simpan", "Kelola titik (blind)"])
     with tabs[0]:
         render_points(result)
     with tabs[1]:
@@ -1175,10 +1351,15 @@ def main():
     with tabs[3]:
         render_morphology(result)
     with tabs[4]:
-        render_coverage()
+        if ok:
+            render_phase2_ml(result)
+        else:
+            st.info("Fase 2 (ML) butuh piksel yang teramati pada jendela kejadian.")
     with tabs[5]:
-        render_save(result)
+        render_coverage()
     with tabs[6]:
+        render_save(result)
+    with tabs[7]:
         render_manage_points(params)
 
 
