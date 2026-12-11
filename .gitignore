@@ -19,5 +19,6 @@ __pycache__/
 .env
 
 .DS_Store
+~$*.docx
 
 docs/dari-dosen

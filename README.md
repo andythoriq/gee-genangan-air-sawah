@@ -38,8 +38,10 @@ deteksi-genangan-sawah/
 │   ├── preview_event.py         # Diagnostik cakupan awan & pratinjau satu jendela
 │   ├── runs.py                  # Simpan hasil run ke outputs/runs/
 │   ├── reproduce.py             # Reproduksi satu perintah: 4 eksperimen, tabel CSV, 5 figur, & arsip run
+│   ├── farmer_map.py            # Pembangkit peta prioritas petak untuk petani (HTML & PNG Fase 1/2)
+│   ├── phase2_ml.py             # Evaluasi Fase 2 ML multi-band (K-Means, CART, Random Forest LOPO-CV)
 │   ├── build_paper_docx.py      # Pembangkit diagram alur & kompilator DOCX (1-kolom draft-2 & 2-kolom draft-3)
-│   └── app.py                   # Dashboard Streamlit (peta, validasi, kalibrasi, kelola titik blind)
+│   └── app.py                   # Dashboard Streamlit (peta, validasi, kalibrasi, Fase 2 ML, kelola titik blind)
 ├── docs/
 │   ├── AGENTS.md                # Konteks proyek & panduan pengembangan
 │   ├── Glossarium.md            # Daftar istilah teknis proyek

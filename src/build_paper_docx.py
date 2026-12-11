@@ -267,9 +267,10 @@ def build_flowchart(out_path: str) -> None:
         0.098,
         0.40,
         0.070,
-        "Evaluasi Perbandingan Fase 1 vs Fase 2\nBalanced Accuracy, Luas Bersih, & Feature Importance",
+        "Evaluasi Fase 1 vs Fase 2 & Peta Prioritas Petani\nBalanced Accuracy, Luas Bersih, & Feature Importance",
         fc="#EBFBEE",
         ec="#2B8A3E",
+        fontsize=8.8,
         bold=True,
     )
 

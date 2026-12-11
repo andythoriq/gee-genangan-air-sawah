@@ -101,7 +101,7 @@ Sebagai pembanding tambahan dampak musim tanam, disiapkan pula referensi musim k
 
 ### 3.2 Arsitektur Alur Proses dan Lingkungan Komputasi
 
-Seluruh alur kerja penelitian disusun secara modular dalam dua cabang evaluasi yang berbagi tahap pra-pemrosesan dan pascapemrosesan spasial yang identik, yaitu **Fase 1** (rantai PCD klasik utama berbasis indeks spektral tunggal dan morfologi) serta **Fase 2** (uji pendahuluan pembanding menggunakan algoritma *machine learning* ringan berbasis 10 fitur multi-pita), disertai antarmuka web interaktif berbasis Streamlit untuk eksplorasi dan pelabelan lapangan secara *blind*. Arsitektur keseluruhan sistem disajikan pada **Gambar 2**.
+Seluruh alur kerja penelitian disusun secara modular dalam dua cabang evaluasi yang berbagi tahap pra-pemrosesan dan pascapemrosesan spasial yang identik, yaitu **Fase 1** (rantai PCD klasik utama berbasis indeks spektral tunggal dan morfologi) serta **Fase 2** (uji pendahuluan pembanding menggunakan algoritma *machine learning* ringan berbasis 10 fitur multi-pita), disertai antarmuka web interaktif berbasis Streamlit untuk eksplorasi peta Fase 1, perbandingan model *machine learning* Fase 2 (termasuk opsi regularisasi pohon dan *feature importance*), pelabelan lapangan secara *blind*, serta keluaran peta prioritas pemeriksaan petak bagi petani. Arsitektur keseluruhan sistem disajikan pada **Gambar 2**.
 
 ![Arsitektur alur proses deteksi genangan sawah](figures/fig2_pipeline_architecture.png)
 *Gambar 2. Arsitektur alur pemrosesan citra Sentinel-2 untuk Fase 1 (PCD klasik utama) beserta cabang evaluasi pembanding Fase 2 (pembelajaran mesin multi-pita).*
