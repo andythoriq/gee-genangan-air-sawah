@@ -1,0 +1,16 @@
+point,expected,value,observed_on,source
+Sawah Kontrak 1,inundated,0.05832058251479365,2025-02-17,survei awal 2025
+Sawah Impres,safe,-0.3293099047884943,2025-02-17,survei awal 2025
+Sawah PU & Keprak,inundated,,2025-02-17,survei awal 2025
+Sawah Kontrak 2,inundated,0.23658221001797006,2025-02-17,survei awal 2025
+Blok Utara Tengah (N1),safe,0.10261556484037496,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)
+Blok Barat Laut (N2),safe,,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)
+Blok Tengah Utara (N3),safe,0.3835408646177021,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)
+Blok Barat Tengah (N4),safe,-0.37052380123721484,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)
+Blok Tengah Timur (N5),safe,,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)
+Blok Tengah Tenggara (N6),safe,0.1876741138513634,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)
+Blok Barat Daya 1 (N7),safe,0.09903120048949234,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)
+Blok Barat Daya 2 (N8),safe,-0.04083465231790872,2025-02-17,wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)
+Lekukan Kali Tengah (P1),inundated,0.08180517188382669,2026-12-10,"wawancara warga lokal 2026-12-10 (blind Google Maps, langganan musim hujan)"
+Koridor Jalan Selatan (P2),inundated,0.3662867161589409,2026-12-10,"wawancara warga lokal 2026-12-10 (blind Google Maps, langganan musim hujan)"
+Bantaran Kali Tenggara (P3),inundated,-0.06120451853173178,2026-12-10,"wawancara warga lokal 2026-12-10 (blind Google Maps, langganan musim hujan)"

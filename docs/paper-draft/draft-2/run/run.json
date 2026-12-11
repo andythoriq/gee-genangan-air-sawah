@@ -1,0 +1,122 @@
+{
+  "label": "2025-02-17-t2",
+  "layer_label": "MNDWI delta",
+  "event": "2025-02-17",
+  "mode": "delta",
+  "mask_mode": "scl",
+  "threshold": 0.05,
+  "clean_length": 15,
+  "observed": 0.5455994226034709,
+  "total_ha": 171.9834069834062,
+  "event_coverage": 1.0,
+  "base_coverage": 0.5455994226034709,
+  "points": [
+    {
+      "name": "Sawah Kontrak 1",
+      "expected": "inundated",
+      "value": 0.05832058251479365,
+      "inside_aoi": true
+    },
+    {
+      "name": "Sawah Impres",
+      "expected": "safe",
+      "value": -0.3293099047884943,
+      "inside_aoi": false
+    },
+    {
+      "name": "Sawah PU & Keprak",
+      "expected": "inundated",
+      "value": null,
+      "inside_aoi": true
+    },
+    {
+      "name": "Sawah Kontrak 2",
+      "expected": "inundated",
+      "value": 0.23658221001797006,
+      "inside_aoi": true
+    },
+    {
+      "name": "Blok Utara Tengah (N1)",
+      "expected": "safe",
+      "value": 0.10261556484037496,
+      "inside_aoi": true
+    },
+    {
+      "name": "Blok Barat Laut (N2)",
+      "expected": "safe",
+      "value": null,
+      "inside_aoi": true
+    },
+    {
+      "name": "Blok Tengah Utara (N3)",
+      "expected": "safe",
+      "value": 0.3835408646177021,
+      "inside_aoi": true
+    },
+    {
+      "name": "Blok Barat Tengah (N4)",
+      "expected": "safe",
+      "value": -0.37052380123721484,
+      "inside_aoi": true
+    },
+    {
+      "name": "Blok Tengah Timur (N5)",
+      "expected": "safe",
+      "value": null,
+      "inside_aoi": true
+    },
+    {
+      "name": "Blok Tengah Tenggara (N6)",
+      "expected": "safe",
+      "value": 0.1876741138513634,
+      "inside_aoi": true
+    },
+    {
+      "name": "Blok Barat Daya 1 (N7)",
+      "expected": "safe",
+      "value": 0.09903120048949234,
+      "inside_aoi": true
+    },
+    {
+      "name": "Blok Barat Daya 2 (N8)",
+      "expected": "safe",
+      "value": -0.04083465231790872,
+      "inside_aoi": true
+    },
+    {
+      "name": "Lekukan Kali Tengah (P1)",
+      "expected": "inundated",
+      "value": 0.08180517188382669,
+      "inside_aoi": true
+    },
+    {
+      "name": "Koridor Jalan Selatan (P2)",
+      "expected": "inundated",
+      "value": 0.3662867161589409,
+      "inside_aoi": true
+    },
+    {
+      "name": "Bantaran Kali Tenggara (P3)",
+      "expected": "inundated",
+      "value": -0.06120451853173178,
+      "inside_aoi": true
+    }
+  ],
+  "otsu": {
+    "threshold": 0.04500000000000003,
+    "water_pct": 25.21686138341037,
+    "water_ha": 43.36881734147206,
+    "observed_pct": 46.21863649173508
+  },
+  "raw_ha": 43.368619317049514,
+  "clean_ha": 43.16,
+  "thumb_url": "https://earthengine.googleapis.com/v1/projects/tubes-pcd-praktik-004-019/thumbnails/3727cf26b11ebf56f4a8d67c36d5b5f7-e76935d5ec64ef0b0199c4920e01f107:getPixels",
+  "event_window": "2025-02-22..2025-03-04",
+  "event_start": "2025-02-22",
+  "event_end": "2025-03-04",
+  "base_start": "2024-11-01",
+  "base_end": "2024-12-31",
+  "base_window": "2024-11-01..2024-12-31",
+  "note": "canonical Phase-1 reproduction (15 validation blocks)",
+  "saved_at": "2026-12-11 01:59:08"
+}

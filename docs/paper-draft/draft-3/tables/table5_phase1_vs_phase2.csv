@@ -1,0 +1,5 @@
+metode,tp,fn,fp,tn,recall,specificity,balanced,luas_mentah_ha,luas_bersih_ha
+Fase 1 (delta MNDWI > 0.05),3,2,4,3,0.6,0.429,0.514,43.37,43.71
+Fase 2 K-Means (k=4),2,3,3,4,0.4,0.571,0.486,43.61,44.73
+Fase 2 Decision Tree (CART),3,2,5,2,0.6,0.286,0.443,55.05,62.55
+Fase 2 Random Forest (50 trees),2,3,7,0,0.4,0.0,0.2,50.38,54.79

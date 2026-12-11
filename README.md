@@ -38,13 +38,14 @@ deteksi-genangan-sawah/
 │   ├── preview_event.py         # Diagnostik cakupan awan & pratinjau satu jendela
 │   ├── runs.py                  # Simpan hasil run ke outputs/runs/
 │   ├── reproduce.py             # Reproduksi satu perintah: 4 eksperimen, tabel CSV, 5 figur, & arsip run
+│   ├── build_paper_docx.py      # Pembangkit diagram alur & kompilator DOCX (1-kolom draft-2 & 2-kolom draft-3)
 │   └── app.py                   # Dashboard Streamlit (peta, validasi, kalibrasi, kelola titik blind)
 ├── docs/
 │   ├── AGENTS.md                # Konteks proyek & panduan pengembangan
 │   ├── Glossarium.md            # Daftar istilah teknis proyek
 │   ├── agent-reports/           # Laporan teknis, laporan proses, dan Definition of Done Fase 1
 │   ├── dari-dosen/              # Arahan praktikum & contoh artikel acuan
-│   ├── paper-draft/             # Bundel draft artikel ilmiah (draft-1/: naskah, figur, tabel CSV, snapshot run)
+│   ├── paper-draft/             # Bundel draft artikel ilmiah (draft-1/, draft-2/ 1-kolom, draft-3/ 2-kolom jurnal)
 │   └── paper-references*/       # Literatur acuan (PDF di-gitignore)
 ├── data/                        # Data lokal / ekspor fitur (Fase 2, di-gitignore)
 ├── notebooks/                   # Eksperimen notebook (Fase 2)

@@ -1,0 +1,176 @@
+{
+  "Sawah Kontrak 1": {
+    "lonlat": [
+      107.83064,
+      -6.39555
+    ],
+    "expected": "inundated",
+    "observed_on": "2025-02-17",
+    "source": "survei awal 2025",
+    "events": {}
+  },
+  "Sawah Impres": {
+    "lonlat": [
+      107.80748,
+      -6.3977
+    ],
+    "expected": "safe",
+    "observed_on": "2025-02-17",
+    "source": "survei awal 2025",
+    "events": {}
+  },
+  "Sawah PU & Keprak": {
+    "lonlat": [
+      107.81818,
+      -6.38834
+    ],
+    "expected": "inundated",
+    "observed_on": "2025-02-17",
+    "source": "survei awal 2025",
+    "events": {}
+  },
+  "Sawah Kontrak 2": {
+    "lonlat": [
+      107.82643,
+      -6.39678
+    ],
+    "expected": "inundated",
+    "observed_on": "2025-02-17",
+    "source": "survei awal 2025",
+    "events": {}
+  },
+  "Blok Utara Tengah (N1)": {
+    "lonlat": [
+      107.821784,
+      -6.386208
+    ],
+    "expected": "safe",
+    "observed_on": "2025-02-17",
+    "source": "wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)",
+    "events": {
+      "2026-01-24": null,
+      "2026-01-29": null
+    }
+  },
+  "Blok Barat Laut (N2)": {
+    "lonlat": [
+      107.81889,
+      -6.388822
+    ],
+    "expected": "safe",
+    "observed_on": "2025-02-17",
+    "source": "wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)",
+    "events": {
+      "2026-01-24": null,
+      "2026-01-29": null
+    }
+  },
+  "Blok Tengah Utara (N3)": {
+    "lonlat": [
+      107.823502,
+      -6.389116
+    ],
+    "expected": "safe",
+    "observed_on": "2025-02-17",
+    "source": "wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)",
+    "events": {
+      "2026-01-24": null,
+      "2026-01-29": null
+    }
+  },
+  "Blok Barat Tengah (N4)": {
+    "lonlat": [
+      107.818758,
+      -6.391461
+    ],
+    "expected": "safe",
+    "observed_on": "2025-02-17",
+    "source": "wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)",
+    "events": {
+      "2026-01-24": null,
+      "2026-01-29": null
+    }
+  },
+  "Blok Tengah Timur (N5)": {
+    "lonlat": [
+      107.825203,
+      -6.392173
+    ],
+    "expected": "safe",
+    "observed_on": "2025-02-17",
+    "source": "wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)",
+    "events": {
+      "2026-01-24": null,
+      "2026-01-29": null
+    }
+  },
+  "Blok Tengah Tenggara (N6)": {
+    "lonlat": [
+      107.826465,
+      -6.393998
+    ],
+    "expected": "safe",
+    "observed_on": "2025-02-17",
+    "source": "wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)",
+    "events": {
+      "2026-01-24": null,
+      "2026-01-29": null
+    }
+  },
+  "Blok Barat Daya 1 (N7)": {
+    "lonlat": [
+      107.820046,
+      -6.394336
+    ],
+    "expected": "safe",
+    "observed_on": "2025-02-17",
+    "source": "wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)",
+    "events": {
+      "2026-01-24": null,
+      "2026-01-29": null
+    }
+  },
+  "Blok Barat Daya 2 (N8)": {
+    "lonlat": [
+      107.822747,
+      -6.395139
+    ],
+    "expected": "safe",
+    "observed_on": "2025-02-17",
+    "source": "wawancara warga lokal 2026-11-06 (verifikasi peta MNDWI awal)",
+    "events": {
+      "2026-01-24": null,
+      "2026-01-29": null
+    }
+  },
+  "Lekukan Kali Tengah (P1)": {
+    "lonlat": [
+      107.827984,
+      -6.389043
+    ],
+    "expected": "inundated",
+    "observed_on": "2026-12-10",
+    "source": "wawancara warga lokal 2026-12-10 (blind Google Maps, langganan musim hujan)",
+    "events": {}
+  },
+  "Koridor Jalan Selatan (P2)": {
+    "lonlat": [
+      107.827647,
+      -6.397281
+    ],
+    "expected": "inundated",
+    "observed_on": "2026-12-10",
+    "source": "wawancara warga lokal 2026-12-10 (blind Google Maps, langganan musim hujan)",
+    "events": {}
+  },
+  "Bantaran Kali Tenggara (P3)": {
+    "lonlat": [
+      107.830355,
+      -6.39656
+    ],
+    "expected": "inundated",
+    "observed_on": "2026-12-10",
+    "source": "wawancara warga lokal 2026-12-10 (blind Google Maps, langganan musim hujan)",
+    "events": {}
+  }
+}
